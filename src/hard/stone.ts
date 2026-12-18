@@ -1,6 +1,6 @@
 // Stone relief and optical properties.
 // Frequencies are fixed per physical repeat.
-import { noise, type Recipe } from "../surface.ts";
+import { noise, type Recipe } from "../surface.js";
 
 function stone(name: string, colour: string, seed: number, metres: number,
   depth: number, density = 1024): Recipe {

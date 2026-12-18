@@ -3,7 +3,7 @@
 import {
   DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace,
 } from "three";
-import { rasterize, recipeFor } from "./index.ts";
+import { rasterize, recipeFor } from "./index.js";
 
 export function materialFor(key: string, { size = 256 } = {}) {
   const recipe = recipeFor(key);

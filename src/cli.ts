@@ -6,8 +6,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { parseArgs } from "node:util";
-import { catalogue, rasterize, recipeFor } from "./index.ts";
-import { png } from "./png.ts";
+import { catalogue, rasterize, recipeFor } from "./index.js";
+import { png } from "./png.js";
 
 function compress(bytes: Buffer, path: string, channel: string) {
   const dir = mkdtempSync(join(tmpdir(), "pbr-"));

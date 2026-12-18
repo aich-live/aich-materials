@@ -1,6 +1,6 @@
 // Terrazzo relief and optical properties.
 // Frequencies are fixed per physical repeat.
-import { noise, type Recipe } from "../surface.ts";
+import { noise, type Recipe } from "../surface.js";
 
 function terrazzo(name: string, colour: string, seed: number, cells: number): Recipe {
   const centres = Array.from({ length: cells * cells }, (_, i) => {

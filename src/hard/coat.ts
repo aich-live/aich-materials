@@ -1,6 +1,6 @@
 // Coat relief and optical properties.
 // Frequencies are fixed per physical repeat.
-import { noise, type Recipe } from "../surface.ts";
+import { noise, type Recipe } from "../surface.js";
 
 function coat(name: string, colour: string, seed: number, pitch: number, depth: number,
   stipple: number, contrast: number, density = 512): Recipe {

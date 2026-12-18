@@ -1,6 +1,6 @@
 // Plaster relief and optical properties.
 // Frequencies are fixed per physical repeat.
-import { noise, type Recipe } from "../surface.ts";
+import { noise, type Recipe } from "../surface.js";
 
 export const plaster: Recipe = {
   key: "plaster-skim", metres: [0.512, 0.512], colour: "#ded8cb",

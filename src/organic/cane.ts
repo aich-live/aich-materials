@@ -1,6 +1,6 @@
 // Cane relief and optical properties.
 // Frequencies are fixed per physical repeat.
-import { noise, type Recipe } from "../surface.ts";
+import { noise, type Recipe } from "../surface.js";
 import pow from "@stdlib/math-base-special-pow";
 
 function strand(position: number, flat: boolean): number {

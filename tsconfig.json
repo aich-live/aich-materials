@@ -3,8 +3,8 @@
     "target": "ES2022",
     "module": "NodeNext",
     "strict": true,
+    "types": ["node", "@webgpu/types"],
     "noUncheckedIndexedAccess": true,
-    "rewriteRelativeImportExtensions": true,
     "declaration": true,
     "outDir": "dist",
     "rootDir": "src"

@@ -1,6 +1,6 @@
 // Weave relief and optical properties.
 // Frequencies are fixed per physical repeat.
-import { noise, type Recipe } from "../surface.ts";
+import { noise, type Recipe } from "../surface.js";
 
 function crown(t: number): number {
   const x = 2 * (t - Math.floor(t)) - 1;

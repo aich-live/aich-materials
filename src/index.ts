@@ -1,19 +1,19 @@
 // Ordered material catalogue and public sampling API.
 // Renderer integrations are available separately.
-import { weaves } from "./organic/weave.ts";
-import { woods } from "./organic/wood.ts";
-import { leathers } from "./organic/leather.ts";
-import { canes } from "./organic/cane.ts";
-import { metals } from "./hard/metal.ts";
-import { coats } from "./hard/coat.ts";
-import { ceramics } from "./hard/ceramic.ts";
-import { stones } from "./hard/stone.ts";
-import { terrazzos } from "./hard/terrazzo.ts";
-import { plaster } from "./hard/plaster.ts";
-import { minerals } from "./hard/mineral.ts";
-import { pavers } from "./hard/paver.ts";
-export { noise, type Recipe, type Sample } from "./surface.ts";
-export { rasterize, type Maps } from "./raster.ts";
+import { weaves } from "./organic/weave.js";
+import { woods } from "./organic/wood.js";
+import { leathers } from "./organic/leather.js";
+import { canes } from "./organic/cane.js";
+import { metals } from "./hard/metal.js";
+import { coats } from "./hard/coat.js";
+import { ceramics } from "./hard/ceramic.js";
+import { stones } from "./hard/stone.js";
+import { terrazzos } from "./hard/terrazzo.js";
+import { plaster } from "./hard/plaster.js";
+import { minerals } from "./hard/mineral.js";
+import { pavers } from "./hard/paver.js";
+export { noise, type Recipe, type Sample } from "./surface.js";
+export { rasterize, type Maps } from "./raster.js";
 
 export const catalogue = [
   ...weaves, ...woods, ...leathers, ...canes, ...metals, ...coats,

@@ -1,6 +1,6 @@
 // Ceramic relief and optical properties.
 // Frequencies are fixed per physical repeat.
-import { noise, type Recipe } from "../surface.ts";
+import { noise, type Recipe } from "../surface.js";
 
 function ceramic(name: string, colour: string, seed: number, grainMm: number,
   contrast: number, density = 512): Recipe {

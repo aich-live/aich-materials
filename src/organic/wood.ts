@@ -1,6 +1,6 @@
 // Wood relief and optical properties.
 // Frequencies are fixed per physical repeat.
-import { noise, type Recipe } from "../surface.ts";
+import { noise, type Recipe } from "../surface.js";
 import sqrt from "@stdlib/math-base-special-sqrt";
 import pow from "@stdlib/math-base-special-pow";
 

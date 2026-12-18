@@ -1,6 +1,6 @@
 // Paver relief and optical properties.
 // Frequencies are fixed per physical repeat.
-import { noise, type Recipe } from "../surface.ts";
+import { noise, type Recipe } from "../surface.js";
 
 function gravel(u: number, v: number): number {
   const x = u * 160;

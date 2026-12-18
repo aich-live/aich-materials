@@ -2,7 +2,7 @@
 // All buffers contain opaque RGBA pixels in scanline order.
 import pow from "@stdlib/math-base-special-pow";
 import sqrt from "@stdlib/math-base-special-sqrt";
-import type { Recipe } from "./surface.ts";
+import type { Recipe } from "./surface.js";
 
 export interface Maps {
   base: Uint8Array;
