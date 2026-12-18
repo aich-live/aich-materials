@@ -1,7 +1,7 @@
 // Orthographic previews of a metre panel and a metre diameter sphere.
 // The labels use local five-column bit masks, independent of installed fonts.
 import { writeFileSync } from "node:fs";
-import sqrt from "@stdlib/math-base-special-sqrt";
+import { pyramid } from "./mips.mjs";
 import { catalogue, rasterize } from "../dist/index.js";
 import { png } from "../dist/png.js";
 
@@ -15,8 +15,7 @@ const glyphs = [
   "0000001f000000","00000000000606",
 ];
 const width = 4 * 336;
-const height = 220 * Math.ceil(catalogue.length / 4);
-const sheet = new Uint8Array(width * height * 4).fill(255);
+let sheet;
 
 function label(x, y, text, scale) {
   for (const char of text.toUpperCase()) {
@@ -32,46 +31,15 @@ function label(x, y, text, scale) {
   }
 }
 
-// Approximate arcsine using a polynomial in the absolute coordinate.
-function asin(x) {
-  const a = Math.abs(x);
-  const p = ((-0.0187293 * a + 0.074261) * a - 0.2121144) * a + 1.5707288;
-  return (x < 0 ? -1 : 1) * (1.57079632679 - sqrt(1 - a) * p);
-}
-
-const size = 152;
+import { light } from "./light.mjs";
 const n = 512;
-const wrap = x => Math.floor(n * (x - Math.floor(x)));
-function light(maps, metres, x, y, ball) {
-  if (ball && x * x + y * y >= 1) return [247, 247, 245];
-  const r = sqrt(1 - y * y);
-  const z = ball ? sqrt(1 - x * x - y * y) : 1;
-  const u = ball ? 0.5 * asin(x / r) : 0.5 * x;
-  const v = ball ? 0.5 * asin(y) : 0.5 * y;
-  const k = 4 * (wrap(u / metres[0]) + n * wrap(v / metres[1]));
-  const a = maps.normal[k] / 127.5 - 1;
-  const b = 1 - maps.normal[k + 1] / 127.5;
-  const c = maps.normal[k + 2] / 127.5 - 1;
-  const nx = ball ? x * c + (z * a - x * y * b) / r : a;
-  const ny = ball ? y * c + r * b : b;
-  const nz = ball ? z * c - (x * a + y * z * b) / r : c;
-  const diffuse = Math.max(0, -0.48 * nx - 0.64 * ny + 0.6 * nz);
-  const h = Math.max(0, -0.268 * nx - 0.358 * ny + 0.894 * nz);
-  const rough = maps.orm[k + 1] / 255;
-  const metal = maps.orm[k + 2] / 255;
-  const gloss = 1 / (1 + (1 - h) * 60 / (0.02 + rough * rough));
-  const ao = maps.orm[k] / 255;
-  const gain = sqrt(ao * (0.22 + diffuse * 1.12 + metal * gloss));
-  return [0, 1, 2].map(i => maps.base[k + i] * gain + gloss * (1 - rough) * 130);
-}
-
-function draw(left, top, maps, metres, ball) {
+function draw(left, top, maps, metres, ball, size) {
   for (let j = 0; j < size; j++) {
     for (let i = 0; i < size; i++) {
       const sum = [0, 0, 0];
       for (const a of [0.25, 0.75]) {
         for (const b of [0.25, 0.75]) {
-          const rgb = light(maps, metres, 2 * (i + a) / size - 1, 2 * (j + b) / size - 1, ball);
+          const rgb = light(maps, metres, 2 * (i + a) / size - 1, 2 * (j + b) / size - 1, ball, size);
           for (let c = 0; c < 3; c++) sum[c] += rgb[c] / 4;
         }
       }
@@ -80,13 +48,30 @@ function draw(left, top, maps, metres, ball) {
   }
 }
 
-for (const [index, recipe] of catalogue.entries()) {
-  const left = 10 + index % 4 * 336;
-  const top = 10 + Math.floor(index / 4) * 220;
-  const maps = rasterize(recipe, n);
-  draw(left, top, maps, recipe.metres, false);
-  draw(left + 164, top, maps, recipe.metres, true);
-  label(left, top + 164, recipe.key, 2);
-  label(left, top + 187, recipe.metres.map(m => Math.round(m * 1000)).join(" x ") + " mm", 2);
+function compose(recipes, size) {
+  const height = (size + 68) * Math.ceil(recipes.length / 4);
+  sheet = new Uint8Array(width * height * 4).fill(255);
+  for (const [index, recipe] of recipes.entries()) {
+    const left = 10 + index % 4 * 336;
+    const top = 10 + Math.floor(index / 4) * (size + 68);
+    const maps = pyramid(rasterize(recipe, n));
+    draw(left + 152 - size, top, maps, recipe.metres, false, size);
+    draw(left + 164, top, maps, recipe.metres, true, size);
+    label(left, top + size + 12, recipe.key, recipe.key.length > 26 ? 1 : 2);
+    label(left, top + size + 35, recipe.metres.map(m => Math.round(m * 1000)).join(" x ") + " mm", 2);
+  }
+  return png(sheet, width, height);
 }
-writeFileSync("examples/contact.png", png(sheet, width, height));
+
+function render(recipes, path) {
+  const start = recipes.length > 12 ? 96 : 152;
+  for (let size = start; size >= 56; size -= 16) {
+    const bytes = compose(recipes, size);
+    if (bytes.length < 1000000) return writeFileSync(path, bytes);
+  }
+  throw new Error(path + " exceeds image budget");
+}
+
+const groups = Object.groupBy(catalogue, recipe => recipe.key.split("-")[0]);
+for (const [family, recipes] of Object.entries(groups)) render(recipes, "examples/" + family + ".png");
+render(Object.values(groups).map(group => group[0]), "examples/contact.png");

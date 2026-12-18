@@ -1,28 +1,36 @@
 # aich-materials
 
-52 seamless procedural surfaces for architectural rendering. Each recipe specifies the physical width
+165 seamless procedural surfaces for architectural rendering. Each recipe specifies the physical width
 and height of one repeat. The core uses ESM and requires Node 22 or later for the command line.
 
-![Lit previews in catalogue order, four per row](examples/contact.png)
+![One lit preview per family](examples/contact.png)
 
-Each pair shows a lit 1 m panel and sphere. Labels give the repeat in millimetres.
+Each pair shows a lit 1 m panel and sphere. Labels give the key and repeat in millimetres.
+Open a family sheet for all its finishes. The overview shows the first entry of each family.
+The previews use four samples per pixel and trilinear mip filtering with a projected footprint.
 
-| Family | Names in order |
-| --- | --- |
-| weave | linen, twill, basket, boucle, velvet, voile, rug-flat, rug-cut, towelling |
-| wood | oak-plain, oak-quartered, walnut, ash, pine, teak, bamboo-ply, painted, end-grain |
-| leather | full-grain, pebbled, suede |
-| cane | rattan, wicker, sisal |
-| metal | satin, brushed, polished, hammered, powder-coat, galvanised |
-| coating | matt-paint, satin-lacquer, high-gloss, plastic-fine, plastic-textured, rubber |
-| ceramic | glaze, matt-porcelain, terracotta |
-| stone | quartz, marble, granite, travertine, slate |
-| terrazzo | fine, coarse |
-| plaster | skim |
-| mineral | cast, stretcher, floor |
-| paver | unit-grey, permeable-gravel |
-
-Join the family and name with a hyphen to form the key.
+| Family sheet | Materials |
+| --- | ---: |
+| [weave](examples/weave.png) | 9 |
+| [wood](examples/wood.png) | 9 |
+| [leather](examples/leather.png) | 3 |
+| [cane](examples/cane.png) | 3 |
+| [metal](examples/metal.png) | 11 |
+| [coating](examples/coating.png) | 6 |
+| [ceramic](examples/ceramic.png) | 3 |
+| [stone](examples/stone.png) | 25 |
+| [terrazzo](examples/terrazzo.png) | 2 |
+| [plaster](examples/plaster.png) | 6 |
+| [mineral](examples/mineral.png) | 3 |
+| [paver](examples/paver.png) | 2 |
+| [concrete](examples/concrete.png) | 5 |
+| [brick](examples/brick.png) | 15 |
+| [timber](examples/timber.png) | 17 |
+| [roof](examples/roof.png) | 10 |
+| [tile](examples/tile.png) | 14 |
+| [textile](examples/textile.png) | 6 |
+| [outdoor](examples/outdoor.png) | 10 |
+| [resilient](examples/resilient.png) | 6 |
 
 ## Render
 
@@ -116,7 +124,7 @@ Run `npm ci && npm test && npm run build`. The test compiles the lint entry of t
 numeric checker and checks raw map SHA-256 values at 256 px before image compression.
 Use `node scripts/pins.mjs` to regenerate fixtures after reviewing intentional rendering changes.
 
-After building, run `npm run gallery` for the interactive examples or `npm run sheet` to refresh the image.
+After building, run `npm run gallery` for the interactive examples or `npm run sheet` to refresh the sheets.
 Run `npm run pack` to generate 1024 and 2048 px PNGs, LICENSE and index.json under `out/pack/`.
 The index lists paths relative to the pack, dimensions in metres and SHA-256 of each encoded file.
 The PNG encoder fixes match selection and bit codes for reproducible compressed bytes.

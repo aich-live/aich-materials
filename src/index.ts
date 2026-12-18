@@ -17,9 +17,16 @@ export { rasterize, type Maps } from "./raster.js";
 
 import { calibrated } from "./reference.js";
 
+import { boards, resilient } from "./catalogue/boards.js";
+import { bricks, concrete, tiles } from "./catalogue/masonry.js";
+import { roofs, metalwork } from "./catalogue/profiles.js";
+import { outdoor, renders, soft } from "./catalogue/textures.js";
+import { rock } from "./catalogue/rock.js";
+
 const families = [
   weaves, woods, leathers, canes, metals, coats, ceramics, stones, terrazzos,
   (seed: number) => [plaster(seed)], minerals, pavers,
+  concrete, bricks, rock, boards, roofs, tiles, soft, metalwork, outdoor, renders, resilient,
 ];
 
 const byKey = new Map<string, typeof families[number]>();

@@ -17,8 +17,8 @@ const pins = new Map(readFileSync("test/maps.sha256", "utf8").trim().split(/\r?\
   line.split("  ").reverse()));
 
 test("complete catalogue", () => {
-  assert.equal(new Set(catalogue.map(item => item.key)).size, 52);
-  assert.equal(pins.size, 208);
+  assert.equal(new Set(catalogue.map(item => item.key)).size, 165);
+  assert.equal(pins.size, 660);
   assert.throws(() => recipeFor("unknown"));
   assert.throws(() => rasterize(catalogue[0], 0));
 });
@@ -163,4 +163,43 @@ test("joint spacing, course offset and edge damage", () => {
   assert.notDeepEqual(rasterize(wall, 128).height, rasterize(damaged, 128).height);
   assert.throws(() => layout(finish, { ...settings, pattern: "basket-weave", unitMm: [200, 65] }));
   assert.throws(() => variant(finish.key, 1.5));
+});
+
+test("regional courses include 10 mm mortar", () => {
+  const formats = { uk: [215, 65], nf: [240, 71], us: [194, 57], thai: [140, 40], block: [390, 190] };
+  for (const [region, face] of Object.entries(formats)) {
+    const wall = recipeFor("brick-" + region + "-natural");
+    assert.deepEqual(wall.metres, face.map(x => 4 * (x + 10) / 1000));
+    assert.equal(wall.sample(0, 0.125).height, -4);
+    assert.ok(wall.sample(0, 0.375).height > -4);
+  }
+});
+
+test("neutral grout is independent of glaze colour", () => {
+  const joint = name => rasterize(recipeFor("tile-handmade-" + name), 256).base.slice(0, 3);
+  const dark = joint("dark");
+  const light = joint("light");
+  assert.equal(new Set(dark).size, 1);
+  assert.equal(new Set(light).size, 1);
+  assert.ok(light[0] > dark[0]);
+});
+
+test("form ties repeat every 600 mm", () => {
+  const board = recipeFor("concrete-board-formed");
+  for (const u of [0.25, 0.75]) {
+    for (const v of [0.25, 0.75]) {
+      assert.ok(board.sample(u, v).height < -9);
+      assert.ok(board.sample(u + 0.02, v).height > -4);
+    }
+  }
+});
+
+test("overview and family sheets fit the image budget", () => {
+  const groups = new Set(catalogue.map(p => p.key.split("-")[0]));
+  assert.equal(groups.size, 20);
+  for (const name of ["contact", ...groups]) {
+    const image = readFileSync("examples/" + name + ".png");
+    assert.ok(image.length < 1_000_000, name);
+    assert.equal(image.toString("ascii", 1, 4), "PNG");
+  }
 });

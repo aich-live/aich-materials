@@ -15,6 +15,7 @@ export interface Layout {
   depthMm: number;
   chipMm?: number;
   seed?: number;
+  jointRGB?: readonly [number, number, number];
 }
 
 interface Cell {
@@ -80,7 +81,8 @@ export function layout(finish: Recipe, options: Layout): Recipe {
       const p = finish.sample(s + tint, t + gloss);
       return {
         height: face * p.height - (1 - face) * depthMm,
-        gain: face * p.gain * (1 + tint * 0.12) + (1 - face) * 0.55,
+        ...(options.jointRGB && face < 1 ? { joint: { colour: options.jointRGB, weight: 1 - face } } : {}),
+        gain: face * p.gain * (1 + tint * 0.12) + (1 - face) * (options.jointRGB ? 0 : 0.55),
         roughness: face * Math.min(1, Math.max(0, p.roughness + gloss * 0.07)) + (1 - face) * 0.85,
         metalness: p.metalness * face,
       };

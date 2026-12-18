@@ -11,7 +11,7 @@
     "dist",
     "NOTICE",
     "docs",
-    "examples/contact.png",
+    "examples/*.png",
     "LICENSE-MIT",
     "LICENSE-APACHE"
   ],
@@ -24,7 +24,7 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "npx aich-numcheck lint src && npm run build && node --test test/maps.mjs",
+    "test": "npx aich-numcheck lint src && npm run build && node --test test/maps.mjs test/light.mjs",
     "gallery": "vite examples",
     "sheet": "node scripts/sheet.mjs",
     "pack": "node scripts/pack.mjs",

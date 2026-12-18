@@ -75,7 +75,11 @@ export function rasterize(recipe: Recipe, sizePx: number): Maps {
     height[i * 2] = code >>> 8;
     height[i * 2 + 1] = code & 255;
     const k = 4 * i;
-    for (let c = 0; c < 3; c++) base[k + c] = encode(tint[c]! * point.gain);
+    for (let c = 0; c < 3; c++) {
+      const joint = point.joint;
+      const extra = joint ? joint.colour[c]! * joint.weight : 0;
+      base[k + c] = encode(tint[c]! * point.gain + extra);
+    }
     base[k + 3] = 255;
     orm[k + 1] = byte(point.roughness);
     orm[k + 2] = byte(point.metalness);
