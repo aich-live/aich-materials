@@ -23,8 +23,8 @@ function ceramic(name: string, colour: string, seed: number, grainMm: number,
   };
 }
 
-export const ceramics = [
-  ceramic("glaze", "#f2f1ed", 501, 0.008, 0.018, 128),
-  ceramic("matt-porcelain", "#ddd8cf", 511, 0.035, 0.055),
-  ceramic("terracotta", "#b36346", 521, 0.14, 0.19),
+export const ceramics = (salt: number) => [
+  ceramic("glaze", "#e0e0dd", 501 ^ salt, 0.008, 0.018, 128),
+  ceramic("matt-porcelain", "#e0e0dd", 511 ^ salt, 0.035, 0.055),
+  ceramic("terracotta", "#b36346", 521 ^ salt, 0.14, 0.19),
 ];

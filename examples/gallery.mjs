@@ -15,11 +15,14 @@ sun.position.set(-2, 5, 4);
 scene.add(sun);
 const group = new T.Group();
 scene.add(group);
+const toggle = document.querySelector("input");
 const materials = new Map();
 
 function finish(key) {
-  if (!materials.has(key)) materials.set(key, materialFor(key, { size: 256 }));
-  return materials.get(key);
+  const antiTiling = toggle.checked;
+  const id = key + antiTiling;
+  if (!materials.has(id)) materials.set(id, materialFor(key, { size: 256, antiTiling }));
+  return materials.get(id);
 }
 
 function mesh(geometry, key, x, y, z) {
@@ -71,18 +74,25 @@ function room() {
 for (const { key } of catalogue) select.add(new Option(key, key));
 select.value = "wood-oak-plain";
 select.onchange = room;
-room();
-
-for (const { key, metres } of catalogue) {
-  const figure = document.createElement("figure");
-  figure.innerHTML = `<canvas width="640" height="360"></canvas>
-    <figcaption>${key}<small>${metres.join(" × ")}</small></figcaption>`;
-  document.querySelector("main").append(figure);
-  const ball = new T.SphereGeometry(0.5, 64, 48);
-  const uv = ball.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.PI, uv.getY(i) * Math.PI / 2);
-  mesh(ball, key, 0.66, 0, 0);
-  box(key, 1, 1, 1, -0.58, 0, 0).rotation.y = -0.55;
-  render(figure.querySelector("canvas"), 1.51, [0, 2, 6], [0, 0, 0]);
-  await new Promise(requestAnimationFrame);
+let generation = 0;
+async function previews() {
+  const token = ++generation;
+  room();
+  document.querySelector("main").replaceChildren();
+  for (const { key, metres } of catalogue) {
+    if (token !== generation) return;
+    const figure = document.createElement("figure");
+    figure.innerHTML = `<canvas width="640" height="360"></canvas>
+      <figcaption>${key}<small>${metres.join(" × ")}</small></figcaption>`;
+    document.querySelector("main").append(figure);
+    const ball = new T.SphereGeometry(0.5, 64, 48);
+    const uv = ball.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.PI, uv.getY(i) * Math.PI / 2);
+    mesh(ball, key, 0.66, 0, 0);
+    mesh(new T.PlaneGeometry(1, 1), key, -0.58, 0, 0);
+    render(figure.querySelector("canvas"), 1.51, [0, 0, 6], [0, 0, 0]);
+    await new Promise(requestAnimationFrame);
+  }
 }
+toggle.onchange = previews;
+await previews();

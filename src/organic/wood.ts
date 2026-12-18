@@ -33,14 +33,14 @@ function wood(name: string, colour: string, seed: number, rings: number, bend: n
   };
 }
 
-export const woods = [
-  wood("oak-plain", "#bc925f", 101, 32, 3.8, 0.24, 0.13),
-  wood("oak-quartered", "#cdab7f", 111, 54, 0.65, 0.2, 0.12),
-  wood("walnut", "#70482e", 121, 22, 2.4, 0.33, 0.09),
-  wood("ash", "#d8bf96", 131, 38, 2, 0.28, 0.16),
-  wood("pine", "#dfbe88", 141, 19, 3, 0.34, 0.12),
-  wood("teak", "#985e35", 151, 46, 1.2, 0.22, 0.11),
-  wood("bamboo-ply", "#d6b47a", 161, 74, 0.3, 0.18, 0.06),
-  wood("painted", "#ece8de", 171, 42, 1.5, 0.05, 0.08),
-  wood("end-grain", "#b6885f", 181, 39, 1.3, 0.3, 0.14),
+export const woods = (salt: number) => [
+  wood("oak-plain", "#bc925f", 101 ^ salt, 32, 3.8, 0.24, 0.13),
+  wood("oak-quartered", "#cdab7f", 111 ^ salt, 54, 0.65, 0.2, 0.12),
+  wood("walnut", "#70482e", 121 ^ salt, 22, 2.4, 0.33, 0.09),
+  wood("ash", "#d8bf96", 131 ^ salt, 38, 2, 0.28, 0.16),
+  wood("pine", "#dfbe88", 141 ^ salt, 19, 3, 0.34, 0.12),
+  wood("teak", "#985e35", 151 ^ salt, 46, 1.2, 0.22, 0.11),
+  wood("bamboo-ply", "#d6b47a", 161 ^ salt, 74, 0.3, 0.18, 0.06),
+  wood("painted", "#ece8de", 171 ^ salt, 42, 1.5, 0.05, 0.08),
+  wood("end-grain", "#b6885f", 181 ^ salt, 39, 1.3, 0.3, 0.14),
 ];

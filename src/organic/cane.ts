@@ -36,8 +36,8 @@ function cane(name: "rattan" | "wicker" | "sisal", colour: string, seed: number,
   };
 }
 
-export const canes = [
-  cane("rattan", "#c69b61", 801, 32, 32, 0.75),
-  cane("wicker", "#ae7746", 811, 24, 64, 1.1),
-  cane("sisal", "#b59e72", 821, 64, 96, 0.48),
+export const canes = (salt: number) => [
+  cane("rattan", "#c69b61", 801 ^ salt, 32, 32, 0.75),
+  cane("wicker", "#ae7746", 811 ^ salt, 24, 64, 1.1),
+  cane("sisal", "#b59e72", 821 ^ salt, 64, 96, 0.48),
 ];

@@ -17,13 +17,14 @@ function leather(name: string, colour: string, seed: number, cells: number,
       const fold = 1 / (1 + 65 * grain * grain);
       const surface = nap * fibre + 0.024 * pores - depth * fold;
       return { height: surface, gain: 1 + surface * 0.65 + fibre * 0.04,
-        roughness: (name === "suede" ? 0.85 : 0.5) + 0.06 * fold + nap * fibre - 0.03 * pores, metalness: 0 };
+        roughness: (name === "suede" ? 0.85 : 0.585) + 0.06 * fold + nap * fibre - 0.03 * pores,
+        metalness: 0 };
     },
   };
 }
 
-export const leathers = [
-  leather("full-grain", "#965936", 701, 126, 0.105, 0.018),
-  leather("pebbled", "#614234", 711, 74, 0.21, 0.012),
-  leather("suede", "#b48c68", 721, 175, 0.016, 0.075),
+export const leathers = (salt: number) => [
+  leather("full-grain", "#965936", 701 ^ salt, 126, 0.105, 0.018),
+  leather("pebbled", "#614234", 711 ^ salt, 74, 0.21, 0.012),
+  leather("suede", "#b48c68", 721 ^ salt, 175, 0.016, 0.075),
 ];

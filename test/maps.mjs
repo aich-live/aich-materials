@@ -9,7 +9,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import { RepeatWrapping, SRGBColorSpace } from "three";
-import { catalogue, rasterize, recipeFor } from "aich-materials";
+import { measure } from "../scripts/calibration.mjs";
+import { catalogue, rasterize, recipeFor, variant, layout, patterns } from "aich-materials";
 import { materialFor } from "aich-materials/three";
 
 const pins = new Map(readFileSync("test/maps.sha256", "utf8").trim().split(/\r?\n/).map(line =>
@@ -17,7 +18,7 @@ const pins = new Map(readFileSync("test/maps.sha256", "utf8").trim().split(/\r?\
 
 test("complete catalogue", () => {
   assert.equal(new Set(catalogue.map(item => item.key)).size, 52);
-  assert.equal(pins.size, 156);
+  assert.equal(pins.size, 208);
   assert.throws(() => recipeFor("unknown"));
   assert.throws(() => rasterize(catalogue[0], 0));
 });
@@ -30,9 +31,15 @@ for (const recipe of catalogue) {
       assert.deepEqual(recipe.sample(0, t), recipe.sample(1, t));
     }
     const maps = rasterize(recipe, 256);
-    for (const channel of ["base", "normal", "orm"]) {
+    const { albedo, roughness, metalness, source } = recipe.reference;
+    assert.ok(source);
+    const target = [...albedo, roughness, metalness];
+    measure(maps).forEach((value, i) => {
+      assert.ok(Math.abs(value - target[i]) <= (i === 4 ? 0 : 0.03), [i, value, target[i]].join(" "));
+    });
+    for (const channel of ["base", "normal", "orm", "height"]) {
       const data = maps[channel];
-      assert.equal(data.length, 256 * 256 * 4);
+      assert.equal(data.length, 256 * 256 * (channel === "height" ? 2 : 4));
       const hash = createHash("sha256").update(data).digest("hex");
       assert.equal(hash, pins.get(recipe.key + "/" + channel), channel);
     }
@@ -72,7 +79,9 @@ test("CLI preserves all map bytes", () => {
     for (const [channel, bytes] of Object.entries(rasterize(recipeFor(key), 8))) {
       const png = readFileSync(join(dir, key + "-" + channel + ".png"));
       const rows = inflateSync(png.subarray(41, 41 + png.readUInt32BE(33)));
-      assert.deepEqual([...rows.filter((_, i) => i % 33)], [...bytes]);
+      const gray = channel === "height";
+      assert.deepEqual([...png.slice(24, 26)], gray ? [16, 0] : [8, 6]);
+      assert.deepEqual([...rows.filter((_, i) => i % (gray ? 17 : 33))], [...bytes]);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -85,4 +94,73 @@ test("PNG compression round trips long runs and distant repeats", async () => {
   for (let i = 0; i < 32000; i++) data[i] = (i * 31 + (i >> 7)) & 255;
   data.copy(data, 32768, 0, 32000);
   assert.deepEqual(inflateSync(deflate(data)), data);
+});
+
+test("height zero and signed millimetres are encoded big endian", () => {
+  const { height } = rasterize({
+    ...catalogue[0], sample: u => ({ height: u < 0.5 ? -1 : 0, gain: 1, roughness: 1, metalness: 0 }),
+  }, 2);
+  assert.deepEqual([...height], [124, 24, 128, 0, 124, 24, 128, 0]);
+});
+
+test("stochastic shader shares lattice and inverse ranks", () => {
+  const material = materialFor("wood-pine", { size: 32, antiTiling: true });
+  const shader = { uniforms: {}, fragmentShader: [
+    "map_fragment", "normal_fragment_maps", "aomap_fragment",
+    "metalnessmap_fragment", "roughnessmap_fragment",
+  ].map(name => "#include <" + name + ">").join("\n") };
+  material.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.inverseRanks.value.image.height, 3);
+  for (const map of ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap"]) {
+    assert.ok(shader.fragmentShader.includes("stochasticMap(" + map + ","), map);
+  }
+  material.dispose();
+});
+
+for (const recipe of catalogue) {
+  test(recipe.key + " seeded repeat", () => {
+    const other = variant(recipe.key, 42);
+    const maps = rasterize(other, 64);
+    assert.deepEqual(maps, rasterize(recipeFor(recipe.key, 42), 64));
+    const baseline = rasterize(recipe, 64);
+    assert.deepEqual(baseline, rasterize(variant(recipe.key, 0), 64));
+    assert.notDeepEqual(maps.height, baseline.height);
+    assert.deepEqual(other.sample(-0.25, 0), other.sample(0.75, 1));
+    const means = measure(baseline);
+    measure(maps).forEach((x, i) => assert.ok(Math.abs(x - means[i]) < 0.05));
+  });
+}
+
+for (const pattern of patterns) {
+  test(pattern + " periodic units", () => {
+    const square = ["hexagon", "penny-round"].includes(pattern);
+    const unitMm = square ? [98, 98] : [198, 98];
+    const options = { pattern, unitMm, jointMm: 2, depthMm: 3, seed: 11 };
+    const tile = layout(recipeFor("wood-ash"), options);
+    for (let i = 0; i < 16; i++) {
+      assert.deepEqual(tile.sample(i / 16, -0.125), tile.sample(1 + i / 16, 0.875));
+    }
+    const heights = Array.from({ length: 128 * 128 }, (_, i) =>
+      tile.sample((i % 128) / 128, Math.floor(i / 128) / 128).height);
+    assert.equal(Math.min(...heights), -3);
+    assert.ok(Math.max(...heights) > 0);
+  });
+}
+
+test("joint spacing, course offset and edge damage", () => {
+  const finish = {
+    ...recipeFor("wood-ash"),
+    sample: () => ({ height: 0, gain: 1, roughness: 0.5, metalness: 0 }),
+  };
+  const settings = { unitMm: [215, 65], jointMm: 10, depthMm: 4, chipMm: 0 };
+  const wall = layout(finish, { ...settings, pattern: "stretcher" });
+  assert.deepEqual(wall.metres, [0.9, 0.3]);
+  assert.equal(wall.sample(0, 0.125).height, -4);
+  assert.equal(wall.sample(0, 0.375).height, 0);
+  assert.equal(wall.sample(5 / 900, 0.125).height, -4);
+  assert.equal(wall.sample(7 / 900, 0.125).height, 0);
+  const damaged = layout(finish, { ...settings, pattern: "stretcher", chipMm: 4 });
+  assert.notDeepEqual(rasterize(wall, 128).height, rasterize(damaged, 128).height);
+  assert.throws(() => layout(finish, { ...settings, pattern: "basket-weave", unitMm: [200, 65] }));
+  assert.throws(() => variant(finish.key, 1.5));
 });

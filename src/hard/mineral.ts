@@ -11,6 +11,7 @@ function edge(t: number, pitch: number, gap: number): number {
 function mineral(kind: "concrete" | "brick" | "tile", name: string, colour: string,
   seed: number, depth: number): Recipe {
   const brick = kind === "brick";
+  const finish = brick ? 0.87 : kind === "concrete" ? 0.5 : 0.7;
   const gap = brick ? 10 : 3;
   return {
     key: `mineral-${name}`, metres: [0.9, 0.9], colour,
@@ -29,13 +30,14 @@ function mineral(kind: "concrete" | "brick" | "tile", name: string, colour: stri
       const height = face * depth * body + joint * (0.18 * grit - (brick ? 3 : 1.2));
       const tone = depth * (0.31 * cloud + 0.28 * body);
       return { height, gain: 1 + face * tone + joint * ((brick ? 0.28 : -0.22) + 0.08 * grit),
-        roughness: 0.7 + 0.12 * joint + 0.06 * grit + 0.14 * pores, metalness: 0 };
+        roughness: finish + 0.12 * joint + 0.06 * grit + 0.14 * pores,
+        metalness: 0 };
     },
   };
 }
 
-export const minerals = [
-  mineral("concrete", "cast", "#a8a59d", 1001, 0.21),
-  mineral("brick", "stretcher", "#aa6042", 1011, 0.36),
-  mineral("tile", "floor", "#bdb6a9", 1021, 0.07),
+export const minerals = (salt: number) => [
+  mineral("concrete", "cast", "#bdbdbd", 1001 ^ salt, 0.21),
+  mineral("brick", "stretcher", "#885444", 1011 ^ salt, 0.36),
+  mineral("tile", "floor", "#bdb6a9", 1021 ^ salt, 0.07),
 ];

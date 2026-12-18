@@ -3,9 +3,9 @@
 52 seamless procedural surfaces for architectural rendering. Each recipe specifies the physical width
 and height of one repeat. The core uses ESM and requires Node 22 or later for the command line.
 
-![Lit previews in catalogue order, eight per row](examples/contact.png)
+![Lit previews in catalogue order, four per row](examples/contact.png)
 
-Read left to right, continuing across rows.
+Each pair shows a lit 1 m panel and sphere. Labels give the repeat in millimetres.
 
 | Family | Names in order |
 | --- | --- |
@@ -33,7 +33,9 @@ npx aich-materials render all --size 1024 --format ktx2 --out compressed/
 ```
 
 PNG uses fixed-Huffman compression. KTX2 needs `basisu` on PATH and writes UASTC with mipmaps.
-Each file is named `<key>-<channel>.<format>`. The channels are base, normal and orm.
+Each file is named `<key>-<channel>.<format>`. The channels are base, normal, orm and height.
+Pass `--seed 42` to render a variant. Height always uses PNG, including alongside KTX2,
+to preserve its 16 bits.
 
 ```ts
 import { catalogue, rasterize, recipeFor, noise, type Recipe } from "aich-materials";
@@ -58,11 +60,32 @@ Samples use repeat coordinates from the upper left, with v increasing down the i
 Use positive integer grid dimensions and an integer seed for periodic noise. Height is in millimetres.
 Gain multiplies the linear RGB decoded from the sRGB hex colour. Roughness and metalness range from 0 to 1.
 
-Each map is an opaque RGBA8 Uint8Array with square dimensions of 1 to 8192 pixels per side.
+Base, normal and ORM each use an opaque RGBA8 Uint8Array with square dimensions of 1 to 8192 pixels per side.
 Base colour is sRGB. Normal and ORM are linear. Decode normal RGB as 2 × RGB − 1 after normalizing
 bytes to [0, 1]. Tangent space follows OpenGL (+Y up). Flip the image vertically for bottom-left
 UV origins. ORM stores occlusion in red, roughness in green and metalness in blue. Wrapped central
 differences and neighbour curvature use the same height samples, scaled separately on each axis.
+
+Height is grayscale16, two big-endian bytes per pixel. Decode millimetres as
+`(code - 32768) * 0.001`. Values saturate at −32.768 and 32.767 mm. For a normalized
+displacement sampler in metres use scale 0.065535 and bias −0.032768.
+Normals use the same field before quantization.
+
+## Variants and layouts
+
+```ts
+import { variant, layout, rasterize } from "aich-materials";
+
+const ash = variant("wood-ash", 42);
+const floor = layout(ash, {
+  pattern: "herringbone-45", unitMm: [398, 98], jointMm: 2, depthMm: 1, chipMm: 0.5, seed: 13,
+});
+const maps = rasterize(floor, 1024);
+```
+
+`recipeFor(key, seed)` and `variant(key, seed)` use unsigned 32-bit seeds. Seed zero reproduces the pins.
+Layout has its own seed for joints and unit appearance. See [periods and dimensions](docs/layout.md),
+[calibration results](docs/calibration.md) and [technique references](docs/references.md).
 
 ## Mesh integration
 
@@ -74,7 +97,9 @@ import { materialFor } from "aich-materials/three";
 const material = materialFor("wood-ash", { size: 512 });
 ```
 
-The helper creates a MeshStandardMaterial. For UVs in metres the default repeat is already
+The helper creates a MeshStandardMaterial. Set `antiTiling: true` for stochastic sampling
+or toggle it in the gallery. Use this for irregular surfaces where blending across joints is acceptable.
+The optional `seed` selects a variant. For UVs in metres the default repeat is already
 `[1 / width, 1 / height]` using the recipe dimensions. For normalized UVs spanning a 3 m × 2 m wall
 use the following adjustment once. All three ORM slots share the same texture.
 
@@ -88,7 +113,7 @@ for (const texture of [material.map, material.normalMap, material.aoMap]) {
 ## Development
 
 Run `npm ci && npm test && npm run build`. The test compiles the lint entry of the pinned
-numeric checker and checks raw RGBA SHA-256 values at 256 px before image compression.
+numeric checker and checks raw map SHA-256 values at 256 px before image compression.
 Use `node scripts/pins.mjs` to regenerate fixtures after reviewing intentional rendering changes.
 
 After building, run `npm run gallery` for the interactive examples or `npm run sheet` to refresh the image.

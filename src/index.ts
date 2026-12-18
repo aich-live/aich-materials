@@ -15,13 +15,30 @@ import { pavers } from "./hard/paver.js";
 export { noise, type Recipe, type Sample } from "./surface.js";
 export { rasterize, type Maps } from "./raster.js";
 
-export const catalogue = [
-  ...weaves, ...woods, ...leathers, ...canes, ...metals, ...coats,
-  ...ceramics, ...stones, ...terrazzos, plaster, ...minerals, ...pavers,
-] as const;
+import { calibrated } from "./reference.js";
 
-export function recipeFor(key: string) {
+const families = [
+  weaves, woods, leathers, canes, metals, coats, ceramics, stones, terrazzos,
+  (seed: number) => [plaster(seed)], minerals, pavers,
+];
+
+const byKey = new Map<string, typeof families[number]>();
+export const catalogue = families.flatMap(make => make(0).map(r => {
+  byKey.set(r.key, make);
+  return calibrated(r, 0);
+}));
+
+export function variant(key: string, seed: number) {
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new RangeError("Expected uint32");
+  const make = byKey.get(key);
+  if (!make) throw new Error("Unknown material: " + key);
+  return calibrated(make(seed).find(item => item.key === key)!, seed);
+}
+
+export function recipeFor(key: string, seed = 0) {
+  if (seed !== 0) return variant(key, seed);
   const recipe = catalogue.find(item => item.key === key);
-  if (!recipe) throw new Error('Unknown material: ' + key);
+  if (!recipe) throw new Error("Unknown material: " + key);
   return recipe;
 }
+export { layout, patterns, type Layout } from "./layout/index.js";

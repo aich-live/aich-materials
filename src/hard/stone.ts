@@ -31,10 +31,10 @@ function stone(name: string, colour: string, seed: number, metres: number,
   };
 }
 
-export const stones = [
-  stone("quartz", "#d6d2cb", 401, 0.256, 0.34, 256),
-  stone("marble", "#e5e3dd", 411, 1.6, 0.18),
-  stone("granite", "#77736f", 421, 0.96, 0.16),
-  stone("travertine", "#d2bca2", 431, 1.28, 1.4),
-  stone("slate", "#545859", 441, 1.28, 2.2),
+export const stones = (salt: number) => [
+  stone("quartz", "#d6d2cb", 401 ^ salt, 0.256, 0.34, 256),
+  stone("marble", "#efeae5", 411 ^ salt, 1.6, 0.18),
+  stone("granite", "#77736f", 421 ^ salt, 0.96, 0.16),
+  stone("travertine", "#d2bca2", 431 ^ salt, 1.28, 1.4),
+  stone("slate", "#545859", 441 ^ salt, 1.28, 2.2),
 ];

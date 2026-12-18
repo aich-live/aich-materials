@@ -27,21 +27,26 @@ function compress(bytes: Buffer, path: string, channel: string) {
 function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { size: { type: "string" }, format: { type: "string" }, out: { type: "string" } },
+    options: {
+      size: { type: "string" }, format: { type: "string" }, out: { type: "string" }, seed: { type: "string" },
+    },
   });
   const [command, key] = positionals;
   const { format = "png", out = "out" } = values;
   if (command !== "render" || !key || positionals.length !== 2 || !["png", "ktx2"].includes(format)) {
-    throw new Error("Usage: aich-materials render <key|all> --size 1024 --format png|ktx2 --out dir");
+    throw new Error("Usage: aich-materials render <key|all> --size N --format png|ktx2 --out dir [--seed N]");
   }
   const size = Number(values.size ?? 1024);
-  const recipes = key === "all" ? catalogue : [recipeFor(key)];
+  const seed = Number(values.seed ?? 0);
+  const keys = key === "all" ? catalogue.map(r => r.key) : [key];
   mkdirSync(out, { recursive: true });
-  for (const recipe of recipes) {
+  for (const name of keys) {
+    const recipe = recipeFor(name, seed);
     for (const [channel, data] of Object.entries(rasterize(recipe, size))) {
-      const path = resolve(out, recipe.key + "-" + channel + "." + format);
+      const ext = channel === "height" ? "png" : format;
+      const path = resolve(out, recipe.key + "-" + channel + "." + ext);
       const bytes = png(data, size);
-      if (format === "png") writeFileSync(path, bytes);
+      if (ext === "png") writeFileSync(path, bytes);
       else compress(bytes, path, channel);
     }
   }

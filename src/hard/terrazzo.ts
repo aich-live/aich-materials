@@ -39,7 +39,7 @@ function terrazzo(name: string, colour: string, seed: number, cells: number): Re
   };
 }
 
-export const terrazzos = [
-  terrazzo("fine", "#d2ccc0", 601, 128),
-  terrazzo("coarse", "#b9b1a5", 611, 40),
+export const terrazzos = (salt: number) => [
+  terrazzo("fine", "#d2ccc0", 601 ^ salt, 128),
+  terrazzo("coarse", "#b9b1a5", 611 ^ salt, 40),
 ];

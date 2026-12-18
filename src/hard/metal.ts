@@ -20,11 +20,11 @@ function metal(name: string, colour: string, seed: number, metres: number, depth
   };
 }
 
-export const metals = [
-  metal("satin", "#a5a8aa", 201, 0.032, 0.014, 0.032, 19, 58, 128),
-  metal("brushed", "#b1b3b4", 211, 0.128, 0.036, 0.13, 6, 220),
-  metal("polished", "#c9cbce", 221, 0.128, 0.004, 0.012, 12, 120),
-  metal("hammered", "#ad7546", 231, 0.42, 0.92, 0.12, 24, 24),
-  metal("powder-coat", "#394149", 241, 0.192, 0.062, 0.055, 142, 142),
-  metal("galvanised", "#a6abad", 251, 0.48, 0.04, 0.21, 32, 32),
+export const metals = (salt: number) => [
+  metal("satin", "#d6d1cb", 201 ^ salt, 0.032, 0.014, 0.032, 19, 58, 128),
+  metal("brushed", "#d6d1cb", 211 ^ salt, 0.128, 0.036, 0.13, 6, 220),
+  metal("polished", "#d6d1cb", 221 ^ salt, 0.128, 0.004, 0.012, 12, 120),
+  metal("hammered", "#fdd4c4", 231 ^ salt, 0.42, 0.92, 0.12, 24, 24),
+  metal("powder-coat", "#394149", 241 ^ salt, 0.192, 0.062, 0.055, 142, 142),
+  metal("galvanised", "#e8edef", 251 ^ salt, 0.48, 0.04, 0.21, 32, 32),
 ];

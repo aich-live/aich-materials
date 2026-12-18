@@ -3,10 +3,12 @@
 import {
   DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace,
 } from "three";
+import { gaussianize } from "./histogram.js";
+import { stochastic } from "./stochastic.js";
 import { rasterize, recipeFor } from "./index.js";
 
-export function materialFor(key: string, { size = 256 } = {}) {
-  const recipe = recipeFor(key);
+export function materialFor(key: string, { size = 256, antiTiling = false, seed = 0 } = {}) {
+  const recipe = recipeFor(key, seed);
   const { base, normal, orm } = rasterize(recipe, size);
   const [width, height] = recipe.metres;
   function texture(bytes: Uint8Array) {
@@ -21,11 +23,14 @@ export function materialFor(key: string, { size = 256 } = {}) {
     map.needsUpdate = true;
     return map;
   }
+  const inverse = antiTiling ? gaussianize([base, normal, orm]) : null;
   const map = texture(base);
-  map.colorSpace = SRGBColorSpace;
+  if (!inverse) map.colorSpace = SRGBColorSpace;
   const packed = texture(orm);
-  return new MeshStandardMaterial({
+  const material = new MeshStandardMaterial({
     name: key, map, normalMap: texture(normal), aoMap: packed, roughnessMap: packed,
     metalnessMap: packed, metalness: 1, roughness: 1,
   });
+  if (inverse) stochastic(material, inverse);
+  return material;
 }
