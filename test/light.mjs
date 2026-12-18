@@ -20,3 +20,16 @@ test("unresolved weave averages across sphere", () => {
     assert.ok(Math.abs(r - g) < 1);
   }
 });
+
+test("smooth conductor reflects a distinct horizon", () => {
+  const normal = new Uint8Array(512 * 512 * 4).fill(128);
+  const base = new Uint8Array(normal.length).fill(190);
+  const orm = new Uint8Array(normal.length).fill(255);
+  for (let i = 0; i < normal.length; i += 4) {
+    normal[i + 2] = 255;
+    orm[i + 1] = 24;
+  }
+  const maps = pyramid({ normal, base, orm });
+  const value = y => light(maps, [1, 1], 0, y, true)[0];
+  assert.ok(value(-0.09) > value(0.09) + 60);
+});

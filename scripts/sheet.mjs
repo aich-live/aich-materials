@@ -49,16 +49,19 @@ function draw(left, top, maps, metres, ball, size) {
 }
 
 function compose(recipes, size) {
-  const height = (size + 68) * Math.ceil(recipes.length / 4);
+  const height = (size + 84) * Math.ceil(recipes.length / 4);
   sheet = new Uint8Array(width * height * 4).fill(255);
   for (const [index, recipe] of recipes.entries()) {
     const left = 10 + index % 4 * 336;
-    const top = 10 + Math.floor(index / 4) * (size + 68);
+    const top = 10 + Math.floor(index / 4) * (size + 84);
     const maps = pyramid(rasterize(recipe, n));
     draw(left + 152 - size, top, maps, recipe.metres, false, size);
     draw(left + 164, top, maps, recipe.metres, true, size);
-    label(left, top + size + 12, recipe.key, recipe.key.length > 26 ? 1 : 2);
-    label(left, top + size + 35, recipe.metres.map(m => Math.round(m * 1000)).join(" x ") + " mm", 2);
+    const key = recipe.key;
+    const split = key.length <= 23 ? key.length : key.lastIndexOf("-", 22) + 1;
+    label(left, top + size + 10, key.slice(0, split), 2);
+    label(left, top + size + 30, key.slice(split), 2);
+    label(left, top + size + 52, recipe.metres.map(m => Math.round(m * 1000)).join(" x ") + " mm", 2);
   }
   return png(sheet, width, height);
 }

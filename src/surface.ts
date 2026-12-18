@@ -3,6 +3,7 @@
 export interface Sample {
   height: number;
   gain: number;
+  pigment?: readonly [number, number, number];
   joint?: { colour: readonly [number, number, number]; weight: number };
   roughness: number;
   metalness: number;

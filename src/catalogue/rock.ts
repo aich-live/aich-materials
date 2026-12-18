@@ -1,16 +1,7 @@
 // Veining follows warped strata. Filling pores changes relief independently of tone.
 // Each slab has a corresponding 600 by 300 mm cut.
 import { edge, clamp, finish, matte, units, type Field } from "./common.js";
-
-function marble(name: string, v: number, n: Field) {
-  const dark = name === "white-on-black";
-  const broad = name === "gold-vein";
-  const phase = v * (broad ? 3 : 6) + n(4) + n(12) * 0.32 + n(41) * 0.1 + n(133) * 0.04;
-  const vein = clamp(1 - edge(phase) * (broad ? 6 : 19));
-  const hair = clamp(1 - edge(phase + n(7) * 0.38) * 58);
-  const tone = (vein + hair * 0.65) * (dark ? 6 : broad ? -0.53 : -0.34);
-  return matte(0.013 * (n(310) - vein), tone + n(9) * 0.08, 0.23 + vein * 0.05);
-}
+import { marble } from "../hard/marble.js";
 
 function sediment(name: string, v: number, n: Field) {
   const grit = n(277);
@@ -33,20 +24,20 @@ function sediment(name: string, v: number, n: Field) {
 
 export function rock(seed: number) {
   const colours = {
-    "silver-vein": "#ebe5e0", "gold-vein": "#eee6d6", "white-on-black": "#302e30",
+    "silver-vein": "#efeae5", "gold-vein": "#e7e3d6", "white-on-black": "#242325",
     "granite-mixed": "#999895", "granite-black": "#37383a", "travertine-filled": "#cfb897",
     "travertine-open": "#cfb897", riven: "#50565e", sandstone: "#cda478", limestone: "#cec7b6",
   };
   return Object.entries(colours).flatMap(([name, colour], i) => {
-    const slab = finish("stone-" + name, colour, 1200, 1200, seed + i, (u, v, n) => {
-      if (i < 3) return marble(name, v, n);
-      if (name.startsWith("granite")) {
-        const grain = n(214) + n(96) * 0.45;
-        const crystal = grain > 0.39 ? 1 : grain < -0.39 ? -1 : 0;
-        return matte(0.025 * grain, crystal * 0.79 + n(440) * 0.22, 0.29 + crystal * 0.07);
-      }
-      return sediment(name, v, n);
-    });
+    const slab = i < 3 ? marble(name, colour, seed + i) :
+      finish("stone-" + name, colour, 1200, 1200, seed + i, (u, v, n) => {
+        if (name.startsWith("granite")) {
+          const grain = n(214) + n(96) * 0.45;
+          const crystal = grain > 0.39 ? 1 : grain < -0.39 ? -1 : 0;
+          return matte(0.025 * grain, crystal * 0.79 + n(440) * 0.22, 0.29 + crystal * 0.07);
+        }
+        return sediment(name, v, n);
+      });
     // Keep pale marble tile tints stable while the seed varies the vein field.
     const layoutSeed = i < 2 ? 0 : seed;
     return [slab, units(slab.key + "-cut", slab, "stack", 600, 300, 3, 1.5, layoutSeed, 0.17)];

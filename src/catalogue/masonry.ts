@@ -56,7 +56,8 @@ export function tiles(seed: number) {
   const chips = terrazzos(seed);
   const tile = (name: string, pattern: Layout["pattern"], l: number, w: number, grey: number) => {
     const handmade = name === "handmade";
-    const face = finish("glaze", handmade ? "#458679" : "#e0e0dd", 200, 200, seed, (u, v, n) => {
+    const colour = grey < 0.3 ? (handmade ? "#20534b" : "#384552") : (handmade ? "#76bcac" : "#e0e0dd");
+    const face = finish("glaze", colour, 200, 200, seed, (u, v, n) => {
       const wave = n(6) + 0.3 * n(18);
       return matte((handmade ? 0.85 : 0.045) * wave, (handmade ? 0.31 : 0.025) * wave,
         0.14 + n(9) * 0.045);
@@ -64,7 +65,7 @@ export function tiles(seed: number) {
     return units("tile-" + name + (grey > 0.3 ? "-light" : "-dark"), face, pattern,
       l, w, 3, 1.6, seed, grey, handmade ? 2 : 0.1);
   };
-  return [0.08, 0.6].flatMap(g => [
+  return [0.014, 0.6].flatMap(g => [
     tile("subway", "stretcher", 150, 75, g), tile("stack", "stack", 150, 75, g),
     tile("square", "stack", 150, 150, g), tile("hexagon", "hexagon", 95, 95, g),
     tile("penny", "penny-round", 25, 25, g), tile("handmade", "stack", 100, 100, g),

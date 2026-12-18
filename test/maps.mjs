@@ -203,3 +203,45 @@ test("overview and family sheets fit the image budget", () => {
     assert.equal(image.toString("ascii", 1, 4), "PNG");
   }
 });
+
+test("dark glazes and weathered roof finishes", () => {
+  for (const recipe of catalogue.filter(item => item.key.endsWith("-dark"))) {
+    const light = recipeFor(recipe.key.replace("-dark", "-light"));
+    const green = item => measure(rasterize(item, 128))[1];
+    assert.ok(green(recipe) < green(light) * 0.5, recipe.key);
+  }
+  for (const profile of ["standing", "corrugated", "trapezoidal"]) {
+    const [r, , b, rough, metal] = measure(rasterize(recipeFor("roof-" + profile + "-zinc"), 128));
+    assert.ok(r < b && b < 0.4 && rough > 0.5 && metal === 0);
+  }
+});
+
+test("roof lap casts a shadow on the following course", () => {
+  for (const name of ["pantile", "slate", "interlocking", "plain"]) {
+    const roof = recipeFor("roof-" + name);
+    assert.ok(roof.sample(0.1, 0.001).gain < roof.sample(0.1, 0.1).gain * 0.75, name);
+  }
+});
+
+test("expanded metal has raised diagonal strands around recessed openings", () => {
+  const mesh = recipeFor("metal-expanded");
+  const strand = mesh.sample(0.125, 0.0625);
+  const opening = mesh.sample(0, 0);
+  assert.ok(strand.height > opening.height + 2);
+  assert.ok(strand.gain > opening.gain * 5);
+});
+
+test("marble inclusions retain colour and contrast through cuts", () => {
+  for (const suffix of ["", "-cut"]) {
+    const gold = rasterize(recipeFor("stone-gold-vein" + suffix), 256).base;
+    const black = rasterize(recipeFor("stone-white-on-black" + suffix), 256).base;
+    let ochre = 0;
+    let white = 0;
+    for (let i = 0; i < gold.length; i += 4) {
+      if (gold[i] > gold[i + 2] + 65) ochre++;
+      if (black[i + 1] > 185) white++;
+    }
+    assert.ok(ochre > 300 && white > 300);
+    assert.ok(white < 0.05 * 256 * 256);
+  }
+});

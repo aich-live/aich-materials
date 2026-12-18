@@ -80,6 +80,7 @@ export function layout(finish: Recipe, options: Layout): Recipe {
       const t = cell.across !== undefined ? cell.across / (finish.metres[1] * 1000) : v * ny;
       const p = finish.sample(s + tint, t + gloss);
       return {
+        ...(p.pigment ? { pigment: p.pigment } : {}),
         height: face * p.height - (1 - face) * depthMm,
         ...(options.jointRGB && face < 1 ? { joint: { colour: options.jointRGB, weight: 1 - face } } : {}),
         gain: face * p.gain * (1 + tint * 0.12) + (1 - face) * (options.jointRGB ? 0 : 0.55),

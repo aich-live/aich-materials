@@ -9,6 +9,23 @@ function asin(x) {
 }
 
 import { filtered } from "./mips.mjs";
+// Reflect the orthographic view into a sky dome with two luminous panels.
+// Broaden the horizon and the panels by perceptual roughness squared.
+function environment(nx, ny, nz, rough) {
+  const x = 2 * nz * nx;
+  const y = 2 * nz * ny;
+  const z = 2 * nz * nz - 1;
+  const blur = rough * rough;
+  const elevation = y + 0.065;
+  const sky = 0.5 - 0.5 * elevation / sqrt(elevation * elevation + (0.018 + blur) ** 2);
+  const key = (dx, dy, dz, width) => {
+    const d = (x - dx) ** 2 + (y - dy) ** 2 + (z - dz) ** 2;
+    return width / (width + blur * 0.38) / (1 + d / (width + blur * 0.38)) ** 2;
+  };
+  const panels = 4 * key(-0.48, -0.64, 0.6, 0.055) + 2 * key(0.96, -0.2, -0.19, 0.025);
+  return 0.055 + 0.32 * Math.max(0, y) + sky * (1.08 + 0.75 * y) + panels;
+}
+
 export function light(maps, metres, x, y, ball, size = 152) {
   if (ball && x * x + y * y >= 1) return [247, 247, 245];
   const r = sqrt(1 - y * y);
@@ -31,6 +48,11 @@ export function light(maps, metres, x, y, ball, size = 152) {
   const metal = tex[6 + 2] / 255;
   const gloss = 1 / (1 + (1 - h) * 60 / (0.02 + rough * rough));
   const ao = tex[6] / 255;
-  const gain = sqrt(ao * (0.22 + diffuse * 1.12 + metal * gloss));
+  if (metal) {
+    const reflection = environment(nx, ny, nz, rough);
+    const fresnel = (1 - Math.max(0, Math.min(1, nz))) ** 5;
+    return [0, 1, 2].map(i => (tex[i] + (255 - tex[i]) * fresnel) * sqrt(ao * reflection));
+  }
+  const gain = sqrt(ao * (0.22 + diffuse * 1.12));
   return [0, 1, 2].map(i => tex[i] * gain + gloss * (1 - rough) * 130);
 }
