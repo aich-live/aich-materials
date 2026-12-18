@@ -1,6 +1,7 @@
 // PNG scanlines use filter zero, RGBA8 and a single compressed stream.
 // The header carries the physical pixel dimensions only.
-import { crc32, deflateSync } from "node:zlib";
+import { crc32 } from "node:zlib";
+import { deflate } from "./deflate.js";
 
 function word(value: number) {
   const bytes = Buffer.alloc(4);
@@ -24,7 +25,7 @@ export function png(data: Uint8Array, width: number, height = width) {
   return Buffer.concat([
     Buffer.from("89504e470d0a1a0a", "hex"),
     chunk("IHDR", header),
-    chunk("IDAT", deflateSync(rows, { level: 3 })),
+    chunk("IDAT", deflate(rows)),
     chunk("IEND", Buffer.alloc(0)),
   ]);
 }

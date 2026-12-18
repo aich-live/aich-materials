@@ -78,3 +78,11 @@ test("CLI preserves all map bytes", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("PNG compression round trips long runs and distant repeats", async () => {
+  const { deflate } = await import("../dist/deflate.js");
+  const data = Buffer.alloc(70000);
+  for (let i = 0; i < 32000; i++) data[i] = (i * 31 + (i >> 7)) & 255;
+  data.copy(data, 32768, 0, 32000);
+  assert.deepEqual(inflateSync(deflate(data)), data);
+});

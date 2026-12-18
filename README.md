@@ -32,7 +32,7 @@ npx aich-materials render wood-ash --size 1024 --format png --out tiles/
 npx aich-materials render all --size 1024 --format ktx2 --out compressed/
 ```
 
-PNG uses built-in compression. KTX2 needs `basisu` on PATH and writes UASTC with mipmaps.
+PNG uses fixed-Huffman compression. KTX2 needs `basisu` on PATH and writes UASTC with mipmaps.
 Each file is named `<key>-<channel>.<format>`. The channels are base, normal and orm.
 
 ```ts
@@ -94,7 +94,7 @@ Use `node scripts/pins.mjs` to regenerate fixtures after reviewing intentional r
 After building, run `npm run gallery` for the interactive examples or `npm run sheet` to refresh the image.
 Run `npm run pack` to generate 1024 and 2048 px PNGs, LICENSE and index.json under `out/pack/`.
 The index lists paths relative to the pack, dimensions in metres and SHA-256 of each encoded file.
-Compression versions can affect file digests independently of the raw pixels.
+The PNG encoder fixes match selection and bit codes for reproducible compressed bytes.
 
 Code is available under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE).
 The generated texture pack is CC0-1.0.
