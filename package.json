@@ -1,0 +1,51 @@
+{
+  "name": "aich-materials",
+  "version": "0.1.0",
+  "description": "Seamless procedural PBR maps at architectural scale",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "examples/contact.png",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "exports": {
+    ".": "./dist/index.js",
+    "./three": "./dist/three.js"
+  },
+  "bin": {
+    "aich-materials": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npx aich-numcheck lint src && npm run build && node --test test/maps.mjs",
+    "gallery": "vite examples",
+    "sheet": "node scripts/sheet.mjs",
+    "pack": "node scripts/pack.mjs",
+    "pretest": "tsc -p tsconfig.lint.json"
+  },
+  "dependencies": {
+    "@stdlib/math-base-special-pow": "^0.2.0",
+    "@stdlib/math-base-special-sqrt": "^0.2.0"
+  },
+  "peerDependencies": {
+    "three": ">=0.170.0"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/three": "^0.180.0",
+    "three": "^0.180.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0",
+    "aich-numcheck": "https://codeload.github.com/aich-live/aich-numcheck/tar.gz/6ff61e564baedd80a9ef9d4835f25afcac8b0ae1"
+  }
+}

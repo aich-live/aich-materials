@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Material library</title>
+<style>
+  body { margin: 4vw auto; width: min(92%, 1300px); background: #faf9f6;
+    color: #282923; font: 16px system-ui }
+  header { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between }
+  h1 { font: 400 clamp(32px, 5vw, 68px) Georgia; margin: 0 0 20px; letter-spacing: -.04em }
+  p { color: #615f55 }
+  select { font: inherit; padding: 8px; background: transparent; border: 1px solid #aba99f }
+  main { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(280px,100%),1fr)); gap: 28px 16px }
+  figure { margin: 0 }
+  canvas { width: 100%; display: block; background: #e9e6de }
+  #room { max-height: 55vh; object-fit: contain; margin: 0 auto 32px }
+  figcaption { display: flex; justify-content: space-between; padding: 10px 0; font-size: 14px }
+  small { color: #68665d; font: 12px monospace }
+</style>
+<header>
+  <h1>Material library</h1>
+  <label>Room floor &nbsp; <select></select></label>
+</header>
+<canvas id="room" width="1200" height="500"></canvas>
+<p>1 m cube and sphere · Tile dimensions in metres</p>
+<main></main>
+<script type="module" src="./gallery.mjs"></script>
+</html>
