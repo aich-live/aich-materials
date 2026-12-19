@@ -95,6 +95,27 @@ const maps = rasterize(floor, 1024);
 Layout has its own seed for joints and unit appearance. See [periods and dimensions](docs/layout.md),
 [calibration results](docs/calibration.md) and [technique references](docs/references.md).
 
+### Square repeats
+
+For a renderer with one repeat distance, pass `square: true` to `layout` and use
+`tile.metres[0]` on both axes. Supply a finish without existing joints.
+
+```ts
+const tile = layout(ash, {
+  pattern: "random-length", square: true, unitMm: [1198, 178], jointMm: 2, depthMm: 1,
+});
+```
+
+| Supported pattern | Face (mm) | Joint (mm) | Units per row × rows | Repeat (m) |
+|---|---|---|---|---|
+| random-length | 1198 × 178 | 2 | 6 × 40 | 7.2 × 7.2 |
+| stretcher | 215 × 65 | 10 | 6 × 18 | 1.35 × 1.35 |
+
+Square layouts stagger whole units with a distinct offset per row. This keeps board lengths
+fixed and varies brick offsets beyond the usual alternating half pitch. The seed rotates the
+row sequence and varies unit appearance. Other square formats throw a `RangeError`.
+Omit `square` for the original layouts. Set `chipMm: 0` for clean edges.
+
 ## Mesh integration
 
 Install the optional peer with `npm install three`.

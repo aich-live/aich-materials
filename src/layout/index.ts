@@ -2,6 +2,7 @@
 // Unit dimensions exclude the joint. The repeat includes full pitches.
 import { noise, type Recipe } from "../surface.js";
 import { course, mosaic, parquet, planks, root2, root3 } from "./geometry.js";
+import { squareGeometry } from "./square.js";
 
 export const patterns = [
   "stack", "stretcher", "english", "flemish", "herringbone-45", "herringbone-90",
@@ -13,6 +14,7 @@ export interface Layout {
   unitMm: readonly [number, number];
   jointMm: number;
   depthMm: number;
+  square?: boolean;
   chipMm?: number;
   seed?: number;
   jointRGB?: readonly [number, number, number];
@@ -27,7 +29,8 @@ interface Cell {
   across?: number;
 }
 
-function geometry({ pattern, unitMm, jointMm, depthMm, chipMm = 1, seed = 0 }: Layout) {
+function geometry(options: Layout) {
+  const { pattern, unitMm, jointMm, depthMm, chipMm = 1, seed = 0 } = options;
   const l = unitMm[0] + jointMm;
   const w = unitMm[1] + jointMm;
   const n = Math.round(l / w);
@@ -35,6 +38,7 @@ function geometry({ pattern, unitMm, jointMm, depthMm, chipMm = 1, seed = 0 }: L
     || Math.min(...unitMm) <= 0 || Math.min(jointMm, depthMm, chipMm) < 0 || !Number.isInteger(seed)) {
     throw new RangeError("Invalid layout");
   }
+  if (options.square) return squareGeometry(options);
   const fish = pattern.startsWith("herringbone");
   const basket = pattern === "basket-weave";
   if ((fish || basket) && (n < 2 || Math.abs(n * w - l) > 1e-8)) {
@@ -64,11 +68,12 @@ export function layout(finish: Recipe, options: Layout): Recipe {
   const nx = Math.max(1, Math.round(width / (1000 * finish.metres[0])));
   const ny = Math.max(1, Math.round(height / (1000 * finish.metres[1])));
   return {
-    key: finish.key + "-" + options.pattern, colour: finish.colour, metres: [width / 1000, height / 1000],
+    key: finish.key + "-" + options.pattern + (options.square ? "-square" : ""),
+    colour: finish.colour, metres: [width / 1000, height / 1000],
     sample(u, v) {
       u -= Math.floor(u);
       v -= Math.floor(v);
-      const cell = locate(u * width, v * height);
+      const cell: Cell = locate(u * width, v * height);
       const orientation = cell.orientation ?? 0;
       const id = seed ^ Math.imul(cell.i, 73856093) ^ Math.imul(cell.j, 19349663) ^ orientation;
       const tint = noise(0, 0, 1, 1, id);
