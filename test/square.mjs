@@ -17,6 +17,17 @@ function pixelRuns(size, sample) {
   return { runs, offset: starts[0] };
 }
 
+function assertStaggered(offsets, span) {
+  assert.equal(new Set(offsets).size, offsets.length);
+  for (let i = 0; i < offsets.length; i++) {
+    const next = offsets[(i + 1) % offsets.length];
+    const last = offsets[(i + 2) % offsets.length];
+    assert.notEqual(offsets[i], next);
+    assert.notEqual(offsets[i], last);
+    assert.ok((offsets[i] - 2 * next + last) % span !== 0);
+  }
+}
+
 for (const [pattern, length, width, gap, size] of [
   ["random-length", 1198, 178, 2, 3600],
   ["random-length", 898, 148, 2, 2700],
@@ -41,13 +52,12 @@ for (const [pattern, length, width, gap, size] of [
       offsets.push(row.offset % (length + gap));
       assert.deepEqual(row.runs, Array(size / (length + gap)).fill([length, gap]));
     }
-    assert.equal(new Set(offsets).size, offsets.length);
-    for (let i = 0; i < offsets.length; i++) {
-      const next = offsets[(i + 1) % offsets.length];
-      const last = offsets[(i + 2) % offsets.length];
-      assert.notEqual(offsets[i], next);
-      assert.notEqual(offsets[i], last);
-      assert.ok((offsets[i] - 2 * next + last) % (length + gap) !== 0);
+    if (pattern === "stretcher") {
+      const span = length + gap;
+      offsets.forEach((offset, i) => assert.equal((offset - offsets[0] + span) % span,
+        i % 2 * Math.floor(span / 2)));
+    } else {
+      assertStaggered(offsets, length + gap);
     }
     // Find a column clear of end joints for the generated phases.
     const span = length + gap;
@@ -70,10 +80,11 @@ test("square repeat accepts fractional pitches and includes the 8 m limit", () =
 test("square seed deterministically varies joint positions", () => {
   function phases(seed) {
     const tile = layout(recipeFor("wood-ash"), {
-      pattern: "stretcher", unitMm: [215, 65], jointMm: 10, depthMm: 1, square: true, chipMm: 0, seed,
+      pattern: "random-length", unitMm: [1198, 178], jointMm: 2, depthMm: 1, square: true, chipMm: 0,
+      seed,
     });
-    return Array.from({ length: 18 }, (_, i) =>
-      pixelRuns(1350, u => tile.sample(u, (i + 0.5) / 18)).offset % 225);
+    return Array.from({ length: 20 }, (_, i) =>
+      pixelRuns(3600, u => tile.sample(u, (i + 0.5) / 20)).offset % 1200);
   }
   assert.deepEqual(phases(-1), phases(-1));
   assert.notDeepEqual(phases(-1), phases(0));

@@ -112,12 +112,12 @@ const tile = layout(ash, {
 | stretcher | 215 × 65 | 10 | 6 × 18 | 1.35 × 1.35 |
 
 These examples use the smallest square with at least 16 rows and a whole number of units per row.
-Each pitch includes one joint. Both patterns accept other dimensions under the same rule and throw
-a `RangeError` if no such square fits within 8 m per side.
+Stretcher also needs an even row count. Each pitch includes one joint. Both patterns accept other
+dimensions under the same rule and throw a `RangeError` if no such square fits within 8 m per side.
 
-Square layouts keep unit lengths fixed. The seed varies unit appearance and selects staggered
-end joints, including for stretcher brick. Rows one or two courses apart always have different
-joint positions, even across the repeat boundary.
+Square layouts keep unit lengths fixed and the seed varies unit appearance. Stretcher keeps its
+half-unit bond. For random-length the seed also selects staggered end joints: rows one or two
+courses apart always have different joint positions, even across the repeat boundary.
 Omit `square` for the original layouts. Set `chipMm: 0` for clean edges.
 
 ## Mesh integration

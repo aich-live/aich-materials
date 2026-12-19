@@ -1,14 +1,15 @@
-// Whole pitches close both axes. Choose joint centres on a circle so the
-// last two courses obey the same spacing rules as the interior courses.
+// Whole pitches close both axes. Stretcher keeps its half-unit bond over an even
+// row count. Random-length chooses joint centres on a circle so the last two courses
+// obey the same spacing rules as the interior courses.
 import { noise } from "../surface.js";
 import type { Layout } from "./index.js";
 
 const minRows = 16;
 const maxSide = 8000;
 
-function rowCount(length: number, pitch: number) {
+function rowCount(length: number, pitch: number, step: number) {
   // Test multiples in ascending order, allowing roundoff in fractional mm.
-  for (let rows = minRows; rows * pitch <= maxSide; rows++) {
+  for (let rows = minRows; rows * pitch <= maxSide; rows += step) {
     const units = rows * pitch / length;
     if (Math.round(units) >= 1 && Math.abs(units - Math.round(units)) <= 8 * Number.EPSILON * units) {
       return rows;
@@ -69,9 +70,12 @@ export function squareGeometry({ pattern, unitMm: [l, w], jointMm, seed = 0 }: L
   }
   const length = l + jointMm;
   const width = w + jointMm;
-  const rows = rowCount(length, width);
+  const bond = pattern === "stretcher";
+  const rows = rowCount(length, width, bond ? 2 : 1);
   const side = rows * width;
-  const offsets = phases(rows, length, seed);
+  const offsets = bond
+    ? Array.from({ length: rows }, (_, j) => j % 2 * Math.floor(length / 2))
+    : phases(rows, length, seed);
   function locate(x: number, y: number) {
     const j = Math.floor(y / width);
     // Keep integer-mm joint edges on pixel boundaries for odd gaps too.
