@@ -1,5 +1,6 @@
 // Compare raw bytes independently of PNG compression and test metre UVs.
 // A synthetic valley checks both the green channel sign and cavity response.
+import "./square.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -245,50 +246,3 @@ test("marble inclusions retain colour and contrast through cuts", () => {
     assert.ok(white < 0.05 * 256 * 256);
   }
 });
-
-function pixelRuns(size, sample) {
-  const mask = Array.from({ length: size }, (_, i) => sample((i + 0.5) / size).height === -1);
-  const starts = mask.flatMap((joint, i) => joint && !mask[(i + size - 1) % size] ? [i] : []);
-  assert.ok(starts.length > 0);
-  const runs = starts.map((start, i) => {
-    const end = starts[i + 1] ?? starts[0] + size;
-    let face = start;
-    while (face < end && mask[face % size]) face++;
-    return [end - face, face - start];
-  });
-  return { runs, offset: starts[0] };
-}
-
-for (const [pattern, length, width, gap, size] of [
-  ["random-length", 1198, 178, 2, 7200],
-  ["stretcher", 215, 65, 10, 1350],
-]) {
-  test("square " + pattern + " closes whole units at one pixel per mm", () => {
-    const finish = recipeFor("wood-ash");
-    const tile = layout(finish, {
-      pattern, unitMm: [length, width], jointMm: gap, depthMm: 1, chipMm: 0, square: true,
-    });
-    assert.deepEqual(tile.metres, [size / 1000, size / 1000]);
-    for (let i = 0; i < 128; i++) {
-      const t = i / 128;
-      assert.deepEqual(tile.sample(-1 / 256, t), tile.sample(255 / 256, t));
-      assert.deepEqual(tile.sample(t, -1 / 256), tile.sample(t, 255 / 256));
-    }
-    const offsets = [];
-    const pitch = width + gap;
-    for (let y = pitch / 2; y < size; y += pitch) {
-      const row = pixelRuns(size, u => tile.sample(u, y / size));
-      offsets.push(row.offset % (length + gap));
-      assert.deepEqual(row.runs, Array(size / (length + gap)).fill([length, gap]));
-    }
-    assert.equal(new Set(offsets).size, offsets.length);
-    for (let i = 0; i < offsets.length; i++) {
-      const next = offsets[(i + 1) % offsets.length];
-      const last = offsets[(i + 2) % offsets.length];
-      assert.ok((offsets[i] - 2 * next + last) % (length + gap) !== 0);
-    }
-    // This column clears every end joint for both formats.
-    const column = pixelRuns(size, v => tile.sample(6.5 / size, v));
-    assert.deepEqual(column.runs, Array(size / pitch).fill([width, gap]));
-  });
-}

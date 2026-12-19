@@ -108,12 +108,16 @@ const tile = layout(ash, {
 
 | Supported pattern | Face (mm) | Joint (mm) | Units per row × rows | Repeat (m) |
 |---|---|---|---|---|
-| random-length | 1198 × 178 | 2 | 6 × 40 | 7.2 × 7.2 |
+| random-length | 1198 × 178 | 2 | 3 × 20 | 3.6 × 3.6 |
 | stretcher | 215 × 65 | 10 | 6 × 18 | 1.35 × 1.35 |
 
-Square layouts stagger whole units with a distinct offset per row. This keeps board lengths
-fixed and varies brick offsets beyond the usual alternating half pitch. The seed rotates the
-row sequence and varies unit appearance. Other square formats throw a `RangeError`.
+These examples use the smallest square with at least 16 rows and a whole number of units per row.
+Each pitch includes one joint. Both patterns accept other dimensions under the same rule and throw
+a `RangeError` if no such square fits within 8 m per side.
+
+Square layouts keep unit lengths fixed. The seed varies unit appearance and selects staggered
+end joints, including for stretcher brick. Rows one or two courses apart always have different
+joint positions, even across the repeat boundary.
 Omit `square` for the original layouts. Set `chipMm: 0` for clean edges.
 
 ## Mesh integration
