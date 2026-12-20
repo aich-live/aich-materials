@@ -1,6 +1,6 @@
 {
   "name": "aich-materials",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Seamless procedural PBR maps at architectural scale",
   "license": "MIT OR Apache-2.0",
   "type": "module",
@@ -10,7 +10,6 @@
   "files": [
     "dist",
     "NOTICE",
-    "docs",
     "LICENSE-MIT",
     "LICENSE-APACHE"
   ],
@@ -23,11 +22,14 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "npx aich-numcheck lint src && npm run build && node --test test/maps.mjs test/light.mjs",
+    "test": "npx aich-numcheck lint src && npm run build && node --test test/maps.mjs test/light.mjs test/examples.mjs",
     "gallery": "vite examples",
     "sheet": "node scripts/sheet.mjs",
     "pack": "node scripts/pack.mjs",
-    "pretest": "tsc -p tsconfig.lint.json"
+    "pretest": "tsc -p tsconfig.lint.json",
+    "prepack": "npm run build",
+    "site:dev": "npm run build && vitepress dev site",
+    "site:build": "npm run build && vitepress build site"
   },
   "dependencies": {
     "@stdlib/math-base-special-pow": "^0.2.0",
@@ -47,6 +49,13 @@
     "three": "^0.180.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.0",
-    "aich-numcheck": "https://codeload.github.com/aich-live/aich-numcheck/tar.gz/6ff61e564baedd80a9ef9d4835f25afcac8b0ae1"
-  }
+    "aich-numcheck": "https://codeload.github.com/aich-live/aich-numcheck/tar.gz/6ff61e564baedd80a9ef9d4835f25afcac8b0ae1",
+    "vitepress": "1.6.4",
+    "vue": "3.5.22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aich-live/aich-materials.git"
+  },
+  "homepage": "https://materials.aich.live"
 }

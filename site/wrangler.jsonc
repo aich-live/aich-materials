@@ -1,0 +1,5 @@
+{
+  "name": "aich-live-materials-site",
+  "assets": { "directory": "./.vitepress/dist" },
+  "routes": [{ "pattern": "materials.aich.live", "custom_domain": true }]
+}

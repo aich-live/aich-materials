@@ -1,158 +1,280 @@
 # aich-materials
 
-165 seamless procedural surfaces for architectural rendering. Each recipe specifies the physical width
-and height of one repeat. The core uses ESM and requires Node 22 or later for the command line.
+Generate seamless base colour, normal, occlusion/roughness/metalness and height maps at architectural scale.
 
-![One lit preview per family](examples/contact.png)
+[![CI][ci-badge]][ci] [![npm][npm-badge]][npm] [![License][license-badge]][license]
 
-Each pair shows a lit 1 m panel and sphere. Labels give the key and repeat in millimetres.
-Open a family sheet for all its finishes. The overview shows the first entry of each family.
-The previews use four samples per pixel and trilinear mip filtering with a projected footprint.
+## What it does
 
-| Family sheet | Materials |
-| --- | ---: |
-| [weave](examples/weave.png) | 9 |
-| [wood](examples/wood.png) | 9 |
-| [leather](examples/leather.png) | 3 |
-| [cane](examples/cane.png) | 3 |
-| [metal](examples/metal.png) | 11 |
-| [coating](examples/coating.png) | 6 |
-| [ceramic](examples/ceramic.png) | 3 |
-| [stone](examples/stone.png) | 25 |
-| [terrazzo](examples/terrazzo.png) | 2 |
-| [plaster](examples/plaster.png) | 6 |
-| [mineral](examples/mineral.png) | 3 |
-| [paver](examples/paver.png) | 2 |
-| [concrete](examples/concrete.png) | 5 |
-| [brick](examples/brick.png) | 15 |
-| [timber](examples/timber.png) | 17 |
-| [roof](examples/roof.png) | 10 |
-| [tile](examples/tile.png) | 14 |
-| [textile](examples/textile.png) | 6 |
-| [outdoor](examples/outdoor.png) | 10 |
-| [resilient](examples/resilient.png) | 6 |
+- Choose from 165 procedural finishes or sample your own periodic surface.
+- Set physical repeats in metres and joint widths, edge chips and relief in millimetres.
+- Build 13 layouts with seeded variation, from stretcher bond to herringbone.
+- Derive normals from wrapped central differences and encode base colour in sRGB.
+- Export PNG (ISO/IEC 15948:2004 §11.2.2) with fixed Huffman codes (RFC 1951, 1996 §3.2.6).
 
-## Render
+[Browse the live gallery](https://materials.aich.live/examples) or [view the family sheets][sheets].
 
-```sh
-npm install aich-materials
-npx aich-materials render wood-ash --size 1024 --format png --out tiles/
-npx aich-materials render all --size 1024 --format ktx2 --out compressed/
-```
+## Install
 
-PNG uses fixed-Huffman compression. KTX2 needs `basisu` on PATH and writes UASTC with mipmaps.
-Each file is named `<key>-<channel>.<format>`. The channels are base, normal, orm and height.
-Pass `--seed 42` to render a variant. Height always uses PNG, including alongside KTX2,
-to preserve its 16 bits.
+Run `npm install aich-materials`. Use Node.js 22+ and ES modules on Linux, macOS or Windows.
+Browser bundlers can use the core. For the Three.js adapter also run `npm install three` (≥0.170.0).
 
-```ts
-import { catalogue, rasterize, recipeFor, noise, type Recipe } from "aich-materials";
+## Quick start
 
-const oak = recipeFor("wood-oak-plain");
-const { base, normal, orm } = rasterize(oak, 256);
-console.table(catalogue.map(({ key, metres }) => ({ key, metres })));
-
-const sand: Recipe = {
-  key: "sand",
-  colour: "#dbc99d",
-  metres: [0.5, 0.5],
-  sample(u, v) {
-    const grain = noise(u, v, 96, 96, 47);
-    return { height: grain * 0.2, gain: 1 + grain * 0.1, roughness: 0.85, metalness: 0 };
-  },
-};
-const maps = rasterize(sand, 512);
-```
-
-Samples use repeat coordinates from the upper left, with v increasing down the image.
-Use positive integer grid dimensions and an integer seed for periodic noise. Height is in millimetres.
-Gain multiplies the linear RGB decoded from the sRGB hex colour. Roughness and metalness range from 0 to 1.
-
-Base, normal and ORM each use an opaque RGBA8 Uint8Array with square dimensions of 1 to 8192 pixels per side.
-Base colour is sRGB. Normal and ORM are linear. Decode normal RGB as 2 × RGB − 1 after normalizing
-bytes to [0, 1]. Tangent space follows OpenGL (+Y up). Flip the image vertically for bottom-left
-UV origins. ORM stores occlusion in red, roughness in green and metalness in blue. Wrapped central
-differences and neighbour curvature use the same height samples, scaled separately on each axis.
-
-Height is grayscale16, two big-endian bytes per pixel. Decode millimetres as
-`(code - 32768) * 0.001`. Values saturate at −32.768 and 32.767 mm. For a normalized
-displacement sampler in metres use scale 0.065535 and bias −0.032768.
-Normals use the same field before quantization.
-
-## Variants and layouts
-
-```ts
-import { variant, layout, rasterize } from "aich-materials";
-
-const ash = variant("wood-ash", 42);
-const floor = layout(ash, {
-  pattern: "herringbone-45", unitMm: [398, 98], jointMm: 2, depthMm: 1, chipMm: 0.5, seed: 13,
-});
-const maps = rasterize(floor, 1024);
-```
-
-`recipeFor(key, seed)` and `variant(key, seed)` use unsigned 32-bit seeds. Seed zero reproduces the pins.
-Layout has its own seed for joints and unit appearance. See [periods and dimensions](docs/layout.md),
-[calibration results](docs/calibration.md) and [technique references](docs/references.md).
-
-### Square repeats
-
-For a renderer with one repeat distance, pass `square: true` to `layout` and use
-`tile.metres[0]` on both axes. Supply a finish without existing joints.
-
-```ts
-const tile = layout(ash, {
-  pattern: "random-length", square: true, unitMm: [1198, 178], jointMm: 2, depthMm: 1,
-});
-```
-
-| Supported pattern | Face (mm) | Joint (mm) | Units per row × rows | Repeat (m) |
-|---|---|---|---|---|
-| random-length | 1198 × 178 | 2 | 3 × 20 | 3.6 × 3.6 |
-| stretcher | 215 × 65 | 10 | 6 × 18 | 1.35 × 1.35 |
-
-These examples use the smallest square with at least 16 rows and a whole number of units per row.
-Stretcher also needs an even row count. Each pitch includes one joint. Both patterns accept other
-dimensions under the same rule and throw a `RangeError` if no such square fits within 8 m per side.
-
-Square layouts keep unit lengths fixed and the seed varies unit appearance. Stretcher keeps its
-half-unit bond. For random-length the seed also selects staggered end joints: rows one or two
-courses apart always have different joint positions, even across the repeat boundary.
-Omit `square` for the original layouts. Set `chipMm: 0` for clean edges.
-
-## Mesh integration
-
-Install the optional peer with `npm install three`.
+<!-- #region quick -->
+Render one ash tile and check the buffer sizes before uploading to a renderer.
 
 ```js
-import { materialFor } from "aich-materials/three";
+import { recipeFor, rasterize } from "aich-materials";
 
-const material = materialFor("wood-ash", { size: 512 });
+const recipe = recipeFor("wood-ash");
+const size = 256;
+const maps = rasterize(recipe, size);
+
+console.log(recipe.key);
+console.log("Base bytes", maps.base.byteLength);
+console.log("Height bytes", maps.height.byteLength);
 ```
 
-The helper creates a MeshStandardMaterial. Set `antiTiling: true` for stochastic sampling
-or toggle it in the gallery. Use this for irregular surfaces where blending across joints is acceptable.
-The optional `seed` selects a variant. For UVs in metres the default repeat is already
-`[1 / width, 1 / height]` using the recipe dimensions. For normalized UVs spanning a 3 m × 2 m wall
-use the following adjustment once. All three ORM slots share the same texture.
+```text
+wood-ash
+Base bytes 262144
+Height bytes 131072
+```
+<!-- #endregion quick -->
+
+## API
+
+<!-- #region api -->
+## Choose a finish
+
+`catalogue` is the ordered array of seed-zero recipes. Catalogue recipes include a `seed` and a
+`reference` with linear RGB albedo and specular targets, roughness, metalness and source.
+
+### recipeFor
+
+    recipeFor(key: string, seed?: number): (typeof catalogue)[number]
+
+| Parameter | Unit | Meaning |
+| --- | --- | --- |
+| key | string | Exact catalogue key |
+| seed | uint32 | Variation, default 0 |
+
+Returns the shared catalogue entry for zero. Other seeds call `variant`.
+Throws `Error` for unknown keys and `RangeError` for invalid seeds.
+
+### variant
+
+    variant(key: string, seed: number): (typeof catalogue)[number]
+
+| Parameter | Unit | Meaning |
+| --- | --- | --- |
+| key | string | Exact catalogue key |
+| seed | uint32 | Integer from 0 to 4294967295 |
+
+Returns a freshly generated recipe. Throws `RangeError` for an invalid seed or `Error` for an unknown key.
+
+## Sample a surface
+
+### Recipe.sample
+
+    sample(u: number, v: number): Sample
+
+| Parameter | Unit | Meaning |
+| --- | --- | --- |
+| u | repeats | Distance right from the left edge |
+| v | repeats | Distance down from the top edge |
+
+A `Recipe` supplies a string `key`, a `#rrggbb` colour in `colour`, a width and height pair in
+`metres` and this method. Catalogue recipes wrap finite coordinates. Custom samplers define their own errors.
+
+| Sample field | Unit | Meaning |
+| --- | --- | --- |
+| height | mm | Signed relief |
+| gain | ratio | Multiplier on linear colour |
+| pigment? | RGB ratios | Per-channel multipliers |
+| joint? | linear RGB and ratio | Adds joint.colour times joint.weight |
+| roughness, metalness | 0–1 | Surface parameters |
+
+### noise
+
+    noise(u: number, v: number, nx: number, ny: number, seed: number): number
+
+| Parameter | Unit | Meaning |
+| --- | --- | --- |
+| u, v | repeats | Sample coordinates |
+| nx, ny | cells | Positive integer grid dimensions |
+| seed | integer | Lattice variation |
+
+Returns periodic value noise in [−1, 1) using cubic interpolation. Inputs are unchecked.
+
+## Arrange units
+
+### layout
+
+    layout(finish: Recipe, options: Layout): Recipe
+
+| Parameter | Unit | Meaning |
+| --- | --- | --- |
+| finish | Recipe | Surface without existing joints |
+| options.pattern | string | One of the exported `patterns` |
+| options.unitMm | mm | Positive face length and width, excluding joints |
+| options.jointMm | mm | Joint width |
+| options.depthMm | mm | Joint recess |
+| options.chipMm | mm | Edge damage, default 1, zero for clean edges |
+| options.seed | integer | Unit variation and staggering, default 0 |
+| options.jointRGB | linear RGB | Optional joint colour |
+| options.square | boolean | Require equal repeat dimensions, default false |
+
+Returns a new recipe with a physical repeat including joints. `Layout` describes the options above.
+See [pattern dimensions][layouts]. Invalid patterns, nonfinite dimensions, negative widths or depths,
+negative chips and noninteger seeds raise `RangeError`. Herringbone and basket weave require an integer
+pitch ratio ≥2. Hexagon and penny round require equal pitches. Square constraints also raise `RangeError`.
+
+## Render maps
+
+### rasterize
+
+    rasterize(recipe: Recipe, sizePx: number): Maps
+
+| Parameter | Unit | Meaning |
+| --- | --- | --- |
+| recipe | Recipe | One physical repeat |
+| sizePx | px | Integer side length from 1 to 8192 |
+
+Returns `Maps` with four row-major `Uint8Array` buffers. Invalid sizes and nonpositive or nonfinite
+repeat dimensions raise `RangeError`. Invalid hex colour raises `Error`. Sampler errors propagate.
+
+| Field | Encoding | Interpretation |
+| --- | --- | --- |
+| base | RGBA8 | sRGB, opaque |
+| normal | RGBA8 | Linear tangent space, +Y up, decode normalized RGB as 2 × RGB − 1 |
+| orm | RGBA8 | Linear red occlusion, green roughness, blue metalness |
+| height | grayscale16 | Big endian, (code − 32768) × 0.001 mm |
+
+### materialFor
+
+    import { materialFor } from "aich-materials/three"
+    materialFor(key: string, options?: {
+      size?: number, antiTiling?: boolean, seed?: number
+    }): MeshStandardMaterial
+
+| Parameter | Unit | Meaning |
+| --- | --- | --- |
+| key | string | Catalogue key |
+| options.size | px | Map side, default 256 |
+| options.antiTiling | boolean | Stochastic blending, default false |
+| options.seed | uint32 | Recipe variation, default 0 |
+
+Returns a Three.js material for UVs in metres. All three ORM slots share one texture.
+For normalized UVs multiply repeats on map, normalMap and aoMap once by the surface dimensions in metres.
+Propagates lookup and rasterization errors.
+
+### Command line
+
+Run `npx aich-materials render wood-ash --size 1024 --format png --out tiles/`.
+Use `all` for every key and `--seed 42` for a variant. Files use `<key>-<channel>.<format>`.
+KTX2 needs `basisu` on PATH and writes UASTC with mipmaps. Height stays in PNG.
+<!-- #endregion api -->
+
+## Worked examples
+
+<!-- #region worked -->
+### Fit planks into a square repeat
+
+With 2 mm joints, three 1200 mm pitches span the same distance as twenty 180 mm rows.
+The [square layout tests][square] measure face widths and gaps across the seam.
 
 ```js
-for (const texture of [material.map, material.normalMap, material.aoMap]) {
-  texture.repeat.x *= 3;
-  texture.repeat.y *= 2;
-}
+import { layout, variant } from "aich-materials";
+
+const floor = layout(variant("wood-ash", 42), {
+  pattern: "random-length", square: true,
+  unitMm: [1198, 178], jointMm: 2, depthMm: 1,
+});
+console.log(floor.metres.join(" × "), "m");
 ```
+
+```text
+3.6 × 3.6 m
+```
+
+### Check a displacement decoder
+
+A recess of 1.25 mm sits 1250 codes below the zero point of 32768.
+The [encoding tests][maps] also cover positive relief and zero.
+
+```js
+import { rasterize } from "aich-materials";
+
+const { height } = rasterize({
+  key: "recess", colour: "#808080", metres: [1, 1],
+  sample: () => ({ height: -1.25, gain: 1, roughness: 0.8, metalness: 0 }),
+}, 1);
+const code = new DataView(height.buffer).getUint16(0);
+console.log(code, (code - 32768) / 1000, "mm");
+```
+
+```text
+31518 -1.25 mm
+```
+<!-- #endregion worked -->
+
+## Validation
+
+<!-- #region validation -->
+[Map tests][maps] compare 660 raw SHA-256 digests at 256 px, check periodic samples and verify CLI
+round trips. Mean linear colour and roughness must stay within 0.03 of [target values][calibration].
+Metalness must match exactly. [Lighting tests][light] check weave filtering and conductor reflections.
+[Square layout tests][square] check stagger, pitch and the 8 m boundary.
+<!-- #endregion validation -->
+
+## Limits
+
+<!-- #region limits -->
+- Height saturates at −32.768 and 32.767 mm. Normals use the original height field.
+- Occlusion estimates local cavities. It cannot predict scene shadows.
+- Stochastic blending can blur joints. Use it on irregular finishes.
+- Square repeats support random-length and stretcher only. Whole pitches must fit at least 16 rows
+  within 8 m per side. Stretcher needs an even row count.
+<!-- #endregion limits -->
+
+## Determinism and platforms
+
+Fixed keys, seeds and sizes reproduce the same raw maps. CI checks Linux x64 and ARM64, macOS and Windows.
+The digest checks cover CPU maps before compression. GPU filtering can vary.
 
 ## Development
 
-Run `npm ci && npm test && npm run build`. The test compiles the lint entry of the pinned
-numeric checker and checks raw map SHA-256 values at 256 px before image compression.
-Use `node scripts/pins.mjs` to regenerate fixtures after reviewing intentional rendering changes.
+Run `npm ci`, then `npm test` for lint, build, map tests and README examples.
+Use `npm run build` followed by `node --test test/examples.mjs` for examples alone.
+Run `npm run site:dev` or `npm run site:build` for documentation.
 
-After building, run `npm run gallery` for the interactive examples or `npm run sheet` to refresh the sheets.
-Run `npm run pack` to generate 1024 and 2048 px PNGs, LICENSE and index.json under `out/pack/`.
-The index lists paths relative to the pack, dimensions in metres and SHA-256 of each encoded file.
-The PNG encoder fixes match selection and bit codes for reproducible compressed bytes.
+After building, use `npm run gallery` for mesh previews or `npm run sheet` to refresh the sheets.
+`npm run pack` generates 1024 and 2048 px PNGs, a license and an index with dimensions and hashes
+under `out/pack/`. Use `npm pack` for the npm archive.
 
-Code is available under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE).
-The generated texture pack is CC0-1.0.
+## License
+
+[MIT][license] OR [Apache-2.0][apache]. The generated texture pack is CC0-1.0.
+Selected material constants come from [Physically Based][data] under CC0 1.0.
+See [NOTICE][notice] and [technique references][refs].
+
+<!-- #region sources -->
+[ci-badge]: https://github.com/aich-live/aich-materials/actions/workflows/ci.yml/badge.svg
+[ci]: https://github.com/aich-live/aich-materials/actions/workflows/ci.yml
+[npm-badge]: https://img.shields.io/npm/v/aich-materials
+[npm]: https://www.npmjs.com/package/aich-materials
+[license-badge]: https://img.shields.io/npm/l/aich-materials
+[license]: https://github.com/aich-live/aich-materials/blob/main/LICENSE-MIT
+[apache]: https://github.com/aich-live/aich-materials/blob/main/LICENSE-APACHE
+[notice]: https://github.com/aich-live/aich-materials/blob/main/NOTICE
+[data]: https://api.physicallybased.info/materials
+[refs]: https://github.com/aich-live/aich-materials/blob/main/docs/references.md
+[sheets]: https://github.com/aich-live/aich-materials/tree/main/examples
+[layouts]: https://github.com/aich-live/aich-materials/blob/main/docs/layout.md
+[calibration]: https://github.com/aich-live/aich-materials/blob/main/docs/calibration.md
+[maps]: https://github.com/aich-live/aich-materials/blob/main/test/maps.mjs
+[square]: https://github.com/aich-live/aich-materials/blob/main/test/square.mjs
+[light]: https://github.com/aich-live/aich-materials/blob/main/test/light.mjs
+<!-- #endregion sources -->
