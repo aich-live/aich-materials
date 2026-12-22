@@ -1,9 +1,22 @@
+<script setup>
+import Counter from './Counter.vue'
+</script>
+
 # aich-materials
 
-Generate seamless PBR textures for architectural rendering from 165 procedural finishes.
-Each recipe describes the real-world dimensions of one repeat.
+Generate seamless PBR textures at architectural scale from 165 procedural finishes.
 
-[Open the gallery](./examples.md) · [Read the guide](./guide.md) · [Changelog](./changelog.md)
+[Gallery](./examples.md) · [Guide](./guide.md) · [API](./api.md) · [Changelog](./changelog.md)
+
+<Counter />
+
+## Why use it
+
+<!--@include: ../README.md#why-->
+
+## Performance
+
+<!--@include: ../README.md#performance-->
 
 ## Install
 

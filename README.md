@@ -1,16 +1,34 @@
 # aich-materials
 
-Generate seamless base colour, normal, occlusion/roughness/metalness and height maps at architectural scale.
+Generate seamless PBR textures at architectural scale from 165 finishes or a custom periodic surface.
 
 [![CI][ci-badge]][ci] [![npm][npm-badge]][npm] [![License][license-badge]][license]
 
-## What it does
+## Why use it
 
-- Choose from 165 procedural finishes or sample your own periodic surface.
-- Set physical repeats in metres and joint widths, edge chips and relief in millimetres.
-- Build 13 layouts with seeded variation, from stretcher bond to herringbone.
-- Derive normals from wrapped central differences and encode base colour in sRGB.
-- Export PNG (ISO/IEC 15948:2004 §11.2.2) with fixed Huffman codes (RFC 1951, 1996 §3.2.6).
+<!-- #region why -->
+- **Keep joints to scale.** Set face and joint widths in millimetres across 13 layouts.
+  Resolution changes detail while the repeat stays the same size.
+- **Tile across seams.** Normal maps use heights on both sides of each repeat boundary.
+- **Reuse a finish.** A key, seed and size reproduce the same raw maps. Change the seed for variation.
+- **Get four maps in one call.** Each finish yields sRGB base colour, normals,
+  packed occlusion/roughness/metalness and 16-bit height with a micrometre step.
+
+Occlusion describes local cavities. It does not predict shadows cast by other objects.
+<!-- #endregion why -->
+
+## Performance
+
+<!-- #region performance -->
+One thread on @@MACHINE@@ with Node.js @@NODE@@. Each pass rasterizes the eight default café
+finishes at 256 × 256 pixels per map after warm-up. Times exclude display and file encoding.
+
+| Workload | Median per pass | Finishes per second |
+| --- | ---: | ---: |
+| Café counter | @@PASS_MS@@ ms | @@FINISHES_S@@ |
+
+@@MATCHES@@ of 2 worked examples match the expected square repeat and displacement code.
+<!-- #endregion performance -->
 
 [Browse the live gallery](https://materials.aich.live/examples) or [view the family sheets][sheets].
 
@@ -172,6 +190,7 @@ Propagates lookup and rasterization errors.
 
 ### Command line
 
+PNG export uses fixed Huffman codes (ISO/IEC 15948:2004 §11.2.2, RFC 1951 §3.2.6).
 Run `npx aich-materials render wood-ash --size 1024 --format png --out tiles/`.
 Use `all` for every key and `--seed 42` for a variant. Files use `<key>-<channel>.<format>`.
 KTX2 needs `basisu` on PATH and writes UASTC with mipmaps. Height stays in PNG.
