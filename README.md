@@ -20,14 +20,14 @@ Occlusion describes local cavities. It does not predict shadows cast by other ob
 ## Performance
 
 <!-- #region performance -->
-One thread on @@MACHINE@@ with Node.js @@NODE@@. Each pass rasterizes the eight default café
+One thread on Intel Xeon Platinum 8255C at 2.50 GHz (Linux x64) with Node.js v22.23.3. Each pass rasterizes the eight default café
 finishes at 256 × 256 pixels per map after warm-up. Times exclude display and file encoding.
 
 | Workload | Median per pass | Finishes per second |
 | --- | ---: | ---: |
-| Café counter | @@PASS_MS@@ ms | @@FINISHES_S@@ |
+| Café counter | 535.6 ms | 14.9 |
 
-@@MATCHES@@ of 2 worked examples match the expected square repeat and displacement code.
+2 of 2 worked examples match the expected square repeat and displacement code.
 <!-- #endregion performance -->
 
 [Browse the live gallery](https://materials.aich.live/examples) or [view the family sheets][sheets].
