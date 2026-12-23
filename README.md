@@ -4,6 +4,12 @@ Generate seamless PBR textures at architectural scale from 165 finishes or a cus
 
 [![CI][ci-badge]][ci] [![npm][npm-badge]][npm] [![License][license-badge]][license]
 
+[![Café counter finished with procedural brick, plaster, tile, granite and wood](https://raw.githubusercontent.com/aich-live/aich-materials/main/docs/demo.webp)](https://materials.aich.live)
+
+**[Live demo](https://materials.aich.live)** · [Guide](https://materials.aich.live/guide) · [Examples](https://materials.aich.live/examples) · [API](https://materials.aich.live/api) · [Validation](https://materials.aich.live/validation)
+
+**Speed:** a set of 256 × 256 maps for one finish in about 67 ms on one thread. [Conditions and more figures](#performance)
+
 ## Why use it
 
 <!-- #region why -->
