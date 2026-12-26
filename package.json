@@ -51,7 +51,12 @@
     "vite": "^7.3.0",
     "aich-numcheck": "https://codeload.github.com/aich-live/aich-numcheck/tar.gz/6ff61e564baedd80a9ef9d4835f25afcac8b0ae1",
     "vitepress": "1.6.4",
-    "vue": "3.5.22"
+    "vue": "3.5.42"
+  },
+  "overrides": {
+    "vitepress": {
+      "vite": "6.4.6"
+    }
   },
   "repository": {
     "type": "git",
